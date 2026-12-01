@@ -3,11 +3,15 @@ import {
   IsBoolean,
   IsIn,
   IsNotEmpty,
+  IsOptional,
   IsString,
   MaxLength,
   ValidateIf,
 } from 'class-validator';
-import { LISTING_CATEGORIES } from '../listing.constants';
+import {
+  LISTING_CATEGORIES,
+  LISTING_CONDITIONS,
+} from '../listing.constants';
 
 const trim = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;
@@ -32,6 +36,15 @@ export class CreateListingDto {
     message: `Category must be one of: ${LISTING_CATEGORIES.join(', ')}.`,
   })
   category: string;
+
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim().toLowerCase() : value,
+  )
+  @IsIn([...LISTING_CONDITIONS], {
+    message: `Condition must be one of: ${LISTING_CONDITIONS.join(', ')}.`,
+  })
+  condition: string = 'good';
 
   @Transform(({ value }: { value: unknown }) => {
     if (value === undefined || value === '') return true;

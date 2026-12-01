@@ -6,6 +6,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { Listing } from './entities/listing.entity';
 import { User } from './entities/user.entity';
 import { InitialSchema1731600000000 } from './migrations/1731600000000-InitialSchema';
+import { AddListingCondition1731600000001 } from './migrations/1731600000001-AddListingCondition';
 
 @Module({
   imports: [
@@ -39,7 +40,10 @@ import { InitialSchema1731600000000 } from './migrations/1731600000000-InitialSc
           synchronize: false,
           migrationsRun: true,
           entities: [User, Listing],
-          migrations: [InitialSchema1731600000000],
+          migrations: [
+            InitialSchema1731600000000,
+            AddListingCondition1731600000001,
+          ],
         };
       },
     }),

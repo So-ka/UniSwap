@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ApiError, apiRequest, resolveApiUrl } from '../api/client';
+import { CATEGORY_LABELS, CONDITION_LABELS } from '../listings/listingOptions';
 
 interface ListingDetail {
   id: string;
@@ -9,6 +10,7 @@ interface ListingDetail {
   title: string;
   description: string;
   category: string;
+  condition: string;
   photoUrl: string | null;
   isFree: boolean;
   exchangeFor: string | null;
@@ -19,14 +21,6 @@ interface ListingDetail {
 interface ListingDetailResponse {
   listing: ListingDetail;
 }
-
-const CATEGORY_LABELS: Record<string, string> = {
-  textbooks: 'Textbooks',
-  calculators: 'Calculators',
-  electronics: 'Electronics',
-  furniture: 'Furniture',
-  other: 'Other',
-};
 
 const STATUS_LABELS: Record<string, string> = {
   AVAILABLE: 'Available',
@@ -174,6 +168,12 @@ export function ListingDetailPage() {
             <div>
               <dt>Posted by</dt>
               <dd>{listing.ownerName}</dd>
+            </div>
+            <div>
+              <dt>Condition</dt>
+              <dd>
+                {CONDITION_LABELS[listing.condition] ?? listing.condition}
+              </dd>
             </div>
             <div>
               <dt>Posted on</dt>

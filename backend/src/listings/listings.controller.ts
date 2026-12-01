@@ -53,7 +53,7 @@ export class ListingsController {
 
   @Get()
   list(@Query() query: ListListingsQueryDto): Promise<ListingPage> {
-    return this.listingsService.findPage(query.page, query.pageSize);
+    return this.listingsService.findPage(query);
   }
 
   @Get('photos/:name')

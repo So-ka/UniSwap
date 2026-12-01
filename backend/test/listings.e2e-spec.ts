@@ -55,6 +55,7 @@ describe('listing details (e2e)', () => {
       title: 'Statistics textbook',
       description: 'Good condition, third edition.',
       category: 'textbooks',
+      condition: 'good',
       isFree: true,
       status: 'AVAILABLE',
       ownerName: 'Grace Student',

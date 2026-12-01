@@ -7,9 +7,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Not, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 import { Listing, ListingStatus } from '../database/entities/listing.entity';
 import { CreateListingDto } from './dto/create-listing.dto';
+import { ListListingsQueryDto } from './dto/list-listings-query.dto';
 import { ALLOWED_PHOTO_TYPES, MAX_PHOTO_BYTES } from './listing.constants';
 
 export interface UploadedPhoto {
@@ -24,6 +25,7 @@ export interface ListingResponse {
   title: string;
   description: string;
   category: string;
+  condition: string;
   photoUrl: string | null;
   isFree: boolean;
   exchangeFor: string | null;
@@ -99,6 +101,7 @@ export class ListingsService {
       title: input.title,
       description: input.description,
       category: input.category,
+      condition: input.condition ?? 'good',
       isFree: input.isFree,
       exchangeFor: input.isFree ? null : (input.exchangeFor ?? null),
       photoUrl: photoName ? `/api/listings/photos/${photoName}` : null,
@@ -128,13 +131,37 @@ export class ListingsService {
     return toListingDetailResponse(listing);
   }
 
-  async findPage(page: number, pageSize: number): Promise<ListingPage> {
-    const [items, total] = await this.listings.findAndCount({
-      where: { status: Not(ListingStatus.EXCHANGED) },
-      order: { createdAt: 'DESC', id: 'DESC' },
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-    });
+  async findPage(filters: ListListingsQueryDto): Promise<ListingPage> {
+    const { page, pageSize, q, search, category, condition } = filters;
+    const searchTerm = q ?? search;
+
+    const query = this.listings
+      .createQueryBuilder('listing')
+      .where('listing.status != :exchanged', {
+        exchanged: ListingStatus.EXCHANGED,
+      });
+
+    if (searchTerm) {
+      query.andWhere(
+        '(LOWER(listing.title) LIKE :search OR LOWER(listing.description) LIKE :search)',
+        { search: `%${searchTerm.toLowerCase()}%` },
+      );
+    }
+
+    if (category) {
+      query.andWhere('listing.category = :category', { category });
+    }
+
+    if (condition) {
+      query.andWhere('listing.condition = :condition', { condition });
+    }
+
+    const [items, total] = await query
+      .orderBy('listing.createdAt', 'DESC')
+      .addOrderBy('listing.id', 'DESC')
+      .skip((page - 1) * pageSize)
+      .take(pageSize)
+      .getManyAndCount();
 
     return {
       items: items.map(toListingResponse),
@@ -162,6 +189,7 @@ function toListingResponse(listing: Listing): ListingResponse {
     title: listing.title,
     description: listing.description,
     category: listing.category,
+    condition: listing.condition,
     photoUrl: listing.photoUrl,
     isFree: listing.isFree,
     exchangeFor: listing.exchangeFor,

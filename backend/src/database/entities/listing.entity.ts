@@ -41,6 +41,9 @@ export class Listing {
   @Column({ type: 'varchar', length: 60 })
   category: string;
 
+  @Column({ type: 'varchar', length: 20, default: 'good' })
+  condition: string;
+
   @Column({ name: 'photo_url', type: 'varchar', length: 500, nullable: true })
   photoUrl: string | null;
 

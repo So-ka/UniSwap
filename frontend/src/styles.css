@@ -39,7 +39,9 @@ body {
 }
 
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
 }
 
@@ -54,7 +56,9 @@ a {
 
 button:focus-visible,
 a:focus-visible,
-input:focus-visible {
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
   outline: 3px solid rgba(229, 184, 63, 0.75);
   outline-offset: 3px;
 }
@@ -601,6 +605,85 @@ input:focus-visible {
   transform: translateY(-3px);
 }
 
+.listing-filters {
+  display: grid;
+  margin-top: 34px;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+.listing-filter-field label {
+  display: block;
+  margin-bottom: 7px;
+  color: #aabebb;
+  font-size: 0.7rem;
+  font-weight: 850;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.listing-filter-field input,
+.listing-filter-field select {
+  width: 100%;
+  height: 46px;
+  padding: 0 13px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fffdf7;
+}
+
+.listing-filter-field input::placeholder {
+  color: #93a9a6;
+}
+
+.listing-filter-field select option {
+  background: #fffdf7;
+  color: var(--ink);
+}
+
+.listing-filter-field input:focus,
+.listing-filter-field select:focus {
+  border-color: var(--yellow);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(244, 201, 93, 0.2);
+}
+
+.listing-filter-actions {
+  display: flex;
+  margin-top: 14px;
+  justify-content: flex-end;
+}
+
+.how-section .button-ghost {
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #fffdf7;
+}
+
+.how-section .button-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.listing-loading {
+  margin: 16px 0 0;
+  color: #aabebb;
+  font-size: 0.82rem;
+}
+
+.listing-empty {
+  margin-top: 38px;
+  padding: 28px;
+  border: 1px dashed rgba(255, 255, 255, 0.24);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.035);
+  color: #c8d5d2;
+}
+
+.listing-empty p {
+  margin: 0;
+  line-height: 1.65;
+}
+
 .listing-detail {
   width: min(1080px, calc(100% - 40px));
   margin: 0 auto;
@@ -712,7 +795,7 @@ input:focus-visible {
   margin: 30px 0 0;
   padding: 22px 0 0;
   border-top: 1px solid var(--line);
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   gap: 18px;
 }
 

@@ -67,8 +67,9 @@ copy `backend/.env.example` to `backend/.env` and change
 The versioned initial migration creates:
 
 - `users`: identity, normalized unique email, password hash, and timestamps.
-- `listings`: owner, item details, category, photo URL, free/exchange details,
-  status (`AVAILABLE`, `RESERVED`, or `EXCHANGED`), and timestamps.
+- `listings`: owner, item details, category, condition, photo URL,
+  free/exchange details, status (`AVAILABLE`, `RESERVED`, or `EXCHANGED`), and
+  timestamps.
 
 See [`docs/database-schema.md`](docs/database-schema.md) for the complete
 schema and relationship. Database files and secrets are intentionally ignored

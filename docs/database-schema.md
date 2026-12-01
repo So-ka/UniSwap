@@ -23,6 +23,7 @@ erDiagram
     varchar title
     text description
     varchar category
+    varchar condition
     varchar photo_url
     boolean is_free
     varchar exchange_for
@@ -37,6 +38,8 @@ erDiagram
 - `users.email` is normalized to lower case by the API and has a unique index.
 - Deleting a user cascades to listings owned by that user.
 - Listing status is limited to `AVAILABLE`, `RESERVED`, or `EXCHANGED`.
+- Listing condition defaults to `good` and is validated by the API against
+  `new`, `like_new`, `good`, `fair`, and `poor`.
 - `password_hash` contains a bcrypt hash and is excluded from normal entity
   queries. There is no plaintext-password column.
 

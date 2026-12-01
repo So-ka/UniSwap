@@ -1,14 +1,10 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { apiRequest } from '../api/client';
-
-const CATEGORIES = [
-  { value: 'textbooks', label: 'Textbooks' },
-  { value: 'calculators', label: 'Calculators' },
-  { value: 'electronics', label: 'Electronics' },
-  { value: 'furniture', label: 'Furniture' },
-  { value: 'other', label: 'Other' },
-];
+import {
+  LISTING_CATEGORIES,
+  LISTING_CONDITIONS,
+} from '../listings/listingOptions';
 
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
@@ -17,6 +13,7 @@ export function CreateListingPage() {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState('');
+  const [condition, setCondition] = useState('');
   const [isFree, setIsFree] = useState(true);
   const [exchangeFor, setExchangeFor] = useState('');
   const [photo, setPhoto] = useState<File | null>(null);
@@ -52,6 +49,7 @@ export function CreateListingPage() {
     if (!title.trim()) return setError('Title is required.');
     if (!description.trim()) return setError('Description is required.');
     if (!category) return setError('Choose a category.');
+    if (!condition) return setError('Choose a condition.');
     if (!isFree && !exchangeFor.trim()) {
       return setError('Describe what you want in exchange.');
     }
@@ -60,6 +58,7 @@ export function CreateListingPage() {
     body.append('title', title.trim());
     body.append('description', description.trim());
     body.append('category', category);
+    body.append('condition', condition);
     body.append('isFree', String(isFree));
     if (!isFree) body.append('exchangeFor', exchangeFor.trim());
     if (photo) body.append('photo', photo);
@@ -71,6 +70,7 @@ export function CreateListingPage() {
       setTitle('');
       setDescription('');
       setCategory('');
+      setCondition('');
       setIsFree(true);
       setExchangeFor('');
       setPhoto(null);
@@ -133,7 +133,22 @@ export function CreateListingPage() {
             required
           >
             <option value="">Select a category</option>
-            {CATEGORIES.map((item) => (
+            {LISTING_CATEGORIES.map((item) => (
+              <option key={item.value} value={item.value}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+
+          <label htmlFor="listing-condition">Condition</label>
+          <select
+            id="listing-condition"
+            value={condition}
+            onChange={(event) => setCondition(event.target.value)}
+            required
+          >
+            <option value="">Select a condition</option>
+            {LISTING_CONDITIONS.map((item) => (
               <option key={item.value} value={item.value}>
                 {item.label}
               </option>
