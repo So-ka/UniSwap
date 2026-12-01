@@ -64,12 +64,15 @@ copy `backend/.env.example` to `backend/.env` and change
 
 ## Database schema
 
-The versioned initial migration creates:
+The versioned migrations create:
 
 - `users`: identity, normalized unique email, password hash, and timestamps.
 - `listings`: owner, item details, category, condition, photo URL,
   free/exchange details, status (`AVAILABLE`, `RESERVED`, or `EXCHANGED`), and
   timestamps.
+- `listing_requests`: the listing, requesting student, message, `PENDING`
+  status, and timestamps. A partial unique index enforces one active request
+  per student per listing.
 
 See [`docs/database-schema.md`](docs/database-schema.md) for the complete
 schema and relationship. Database files and secrets are intentionally ignored

@@ -6,6 +6,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { ListingRequest } from './listing-request.entity';
 import { Listing } from './listing.entity';
 
 @Entity({ name: 'users' })
@@ -24,6 +25,9 @@ export class User {
 
   @OneToMany(() => Listing, (listing) => listing.owner)
   listings: Listing[];
+
+  @OneToMany(() => ListingRequest, (request) => request.requester)
+  requests: ListingRequest[];
 
   @CreateDateColumn({ name: 'created_at', type: 'datetime' })
   createdAt: Date;
