@@ -4,6 +4,7 @@ import { AppController } from './app.controller';
 import { AuthModule } from './auth/auth.module';
 import { DatabaseModule } from './database/database.module';
 import { ListingsModule } from './listings/listings.module';
+import { RequestsModule } from './requests/requests.module';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { ListingsModule } from './listings/listings.module';
     DatabaseModule,
     AuthModule,
     ListingsModule,
+    RequestsModule,
   ],
   controllers: [AppController],
 })

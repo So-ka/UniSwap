@@ -1112,6 +1112,169 @@ textarea:focus-visible {
   margin-top: 24px;
 }
 
+.listing-request-login {
+  margin: 24px 0 0;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+}
+
+.listing-request-form {
+  margin-top: 24px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.listing-request-form h2 {
+  margin: 0;
+  color: var(--forest);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.5rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.listing-request-form > p {
+  margin: 8px 0 0;
+  color: #718080;
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.listing-request-form form {
+  display: flex;
+  flex-direction: column;
+}
+
+.listing-request-form label {
+  margin: 16px 0 7px;
+  color: #294849;
+  font-size: 0.79rem;
+  font-weight: 800;
+}
+
+.listing-request-form textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 12px 14px;
+  border: 1px solid #cbd5ce;
+  border-radius: 9px;
+  background: #fffefa;
+  color: var(--ink);
+  line-height: 1.55;
+  resize: vertical;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.listing-request-form textarea::placeholder {
+  color: #9aa6a2;
+}
+
+.listing-request-form textarea:focus {
+  border-color: var(--forest-light);
+  box-shadow: 0 0 0 4px rgba(36, 83, 82, 0.09);
+  outline: none;
+}
+
+.listing-request-form .button {
+  align-self: flex-start;
+  margin-top: 14px;
+}
+
+.listing-request-sent {
+  margin-top: 24px;
+  padding: 16px 18px;
+  border: 1px solid rgba(47, 99, 69, 0.2);
+  border-radius: 12px;
+  background: var(--mint);
+  color: #2f6345;
+}
+
+.listing-request-sent strong {
+  display: block;
+  font-size: 0.9rem;
+}
+
+.listing-request-sent p {
+  margin: 5px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.requests-panel {
+  padding: 34px;
+  border: 1px solid rgba(24, 61, 61, 0.1);
+  border-radius: 24px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+
+.requests-panel h1 {
+  margin: 14px 0 8px;
+  color: var(--forest);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+
+.requests-intro {
+  margin: 0;
+  color: #718080;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.requests-list {
+  display: grid;
+  margin-top: 26px;
+  gap: 14px;
+}
+
+.request-card {
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fffefa;
+}
+
+.request-card header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.request-card strong {
+  color: var(--forest);
+  font-size: 0.92rem;
+}
+
+.request-card time {
+  color: #7b8988;
+  font-size: 0.72rem;
+  font-weight: 750;
+}
+
+.request-card p {
+  margin: 10px 0 0;
+  color: var(--ink-soft);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.requests-panel .listing-empty {
+  margin-top: 26px;
+  border-color: rgba(24, 61, 61, 0.18);
+  background: rgba(220, 233, 223, 0.28);
+  color: var(--ink-soft);
+}
+
 .button-danger {
   border-color: rgba(161, 61, 53, 0.35);
   color: var(--danger);
@@ -1210,6 +1373,16 @@ textarea:focus-visible {
 
   .listing-detail-photo {
     aspect-ratio: 16 / 10;
+  }
+
+  .requests-panel {
+    padding: 22px;
+  }
+
+  .request-card header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
   }
 
   .auth-page {

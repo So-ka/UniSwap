@@ -5,9 +5,11 @@ import {
   Entity,
   JoinColumn,
   ManyToOne,
+  OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { ListingRequest } from './listing-request.entity';
 import { User } from './user.entity';
 
 export enum ListingStatus {
@@ -65,4 +67,7 @@ export class Listing {
 
   @UpdateDateColumn({ name: 'updated_at', type: 'datetime' })
   updatedAt: Date;
+
+  @OneToMany(() => ListingRequest, (request) => request.listing)
+  requests: ListingRequest[];
 }

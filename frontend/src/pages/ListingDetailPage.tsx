@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { apiRequest, resolveApiUrl } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
+import { ListingRequestForm } from '../components/ListingRequestForm';
 import { ListingUnavailable } from '../components/ListingUnavailable';
 import {
   CATEGORY_LABELS,
@@ -162,6 +163,18 @@ export function ListingDetailPage() {
             </div>
           </dl>
 
+          {!isOwner &&
+            (user ? (
+              <ListingRequestForm listingId={listing.id} />
+            ) : (
+              <p className="listing-request-login">
+                <Link className="text-link" to="/login">
+                  Log in
+                </Link>{' '}
+                to request this item.
+              </p>
+            ))}
+
           {isOwner && (
             <>
               {exchangeError && (
@@ -181,6 +194,12 @@ export function ListingDetailPage() {
                     {isExchanging ? 'Saving…' : 'Mark as exchanged'}
                   </button>
                 )}
+                <Link
+                  className="button button-small button-ghost"
+                  to={`/listings/${listing.id}/requests`}
+                >
+                  View requests
+                </Link>
                 <Link
                   className="button button-small button-ghost"
                   to={`/listings/${listing.id}/edit`}
