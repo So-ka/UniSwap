@@ -9,6 +9,7 @@ import { User } from './entities/user.entity';
 import { InitialSchema1731600000000 } from './migrations/1731600000000-InitialSchema';
 import { AddListingCondition1731600000001 } from './migrations/1731600000001-AddListingCondition';
 import { AddListingRequests1731600000002 } from './migrations/1731600000002-AddListingRequests';
+import { AcceptListingRequests1731600000003 } from './migrations/1731600000003-AcceptListingRequests';
 
 @Module({
   imports: [
@@ -46,6 +47,7 @@ import { AddListingRequests1731600000002 } from './migrations/1731600000002-AddL
             InitialSchema1731600000000,
             AddListingCondition1731600000001,
             AddListingRequests1731600000002,
+            AcceptListingRequests1731600000003,
           ],
         };
       },

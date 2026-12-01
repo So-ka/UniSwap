@@ -786,6 +786,21 @@ textarea:focus-visible {
   color: var(--ink-soft);
 }
 
+.status-pending {
+  background: rgba(244, 201, 93, 0.28);
+  color: #7a5a11;
+}
+
+.status-accepted {
+  background: var(--mint);
+  color: #2f6345;
+}
+
+.status-declined {
+  background: rgba(24, 61, 61, 0.1);
+  color: var(--ink-soft);
+}
+
 .listing-detail-price {
   margin: 20px 0 0;
   color: var(--forest);
@@ -1249,6 +1264,13 @@ textarea:focus-visible {
   gap: 14px;
 }
 
+.request-card-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .request-card strong {
   color: var(--forest);
   font-size: 0.92rem;
@@ -1266,6 +1288,106 @@ textarea:focus-visible {
   line-height: 1.65;
   overflow-wrap: anywhere;
   white-space: pre-line;
+}
+
+.request-card.request-accepted {
+  border-color: rgba(47, 99, 69, 0.28);
+  background: rgba(220, 233, 223, 0.28);
+}
+
+.request-card.request-declined {
+  background: rgba(247, 244, 236, 0.7);
+}
+
+.request-contact {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.84rem;
+}
+
+.request-actions {
+  display: flex;
+  margin-top: 14px;
+}
+
+.request-reserved {
+  margin-top: 24px;
+  padding: 16px 18px;
+  border: 1px solid rgba(47, 99, 69, 0.2);
+  border-radius: 12px;
+  background: var(--mint);
+  color: #2f6345;
+}
+
+.request-reserved strong {
+  display: block;
+  font-size: 0.9rem;
+}
+
+.request-reserved p {
+  margin: 5px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.listing-contact-card {
+  margin-top: 24px;
+  padding: 18px 20px;
+  border: 1px solid rgba(47, 99, 69, 0.2);
+  border-radius: 12px;
+  background: rgba(220, 233, 223, 0.4);
+}
+
+.listing-contact-card h2 {
+  margin: 10px 0 0;
+  color: var(--forest);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.4rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.listing-contact-card > p {
+  margin: 7px 0 0;
+  color: var(--ink-soft);
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+.listing-contact-details {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.listing-contact-details strong {
+  color: var(--forest);
+  font-size: 0.9rem;
+}
+
+.listing-unavailable-note {
+  margin-top: 24px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.listing-unavailable-note h2 {
+  margin: 0;
+  color: var(--forest);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.5rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.listing-unavailable-note p {
+  margin: 8px 0 0;
+  color: #718080;
+  font-size: 0.84rem;
+  line-height: 1.5;
 }
 
 .requests-panel .listing-empty {

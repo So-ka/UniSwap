@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { apiRequest, resolveApiUrl } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
+import { ListingContactCard } from '../components/ListingContactCard';
 import { ListingRequestForm } from '../components/ListingRequestForm';
 import { ListingUnavailable } from '../components/ListingUnavailable';
 import {
@@ -10,6 +11,7 @@ import {
   STATUS_LABELS,
 } from '../listings/listingOptions';
 import { useListing } from '../listings/useListing';
+import { useListingContact } from '../requests/useListingContact';
 
 function formatDate(value: string): string {
   const date = new Date(value);
@@ -35,6 +37,10 @@ export function ListingDetailPage() {
   const [exchangeError, setExchangeError] = useState('');
   const [isExchanging, setIsExchanging] = useState(false);
   const [exchangedId, setExchangedId] = useState('');
+  const { contact, isLoading: isLoadingContact } = useListingContact(
+    id,
+    Boolean(user) && Boolean(listing) && listing?.status !== 'AVAILABLE',
+  );
 
   if (isLoading || isNotFound || error || !listing) {
     return (
@@ -164,16 +170,49 @@ export function ListingDetailPage() {
           </dl>
 
           {!isOwner &&
-            (user ? (
-              <ListingRequestForm listingId={listing.id} />
-            ) : (
-              <p className="listing-request-login">
-                <Link className="text-link" to="/login">
-                  Log in
-                </Link>{' '}
-                to request this item.
+            (listing.status === 'AVAILABLE' ? (
+              user ? (
+                <ListingRequestForm listingId={listing.id} />
+              ) : (
+                <p className="listing-request-login">
+                  <Link className="text-link" to="/login">
+                    Log in
+                  </Link>{' '}
+                  to request this item.
+                </p>
+              )
+            ) : contact ? (
+              <ListingContactCard
+                contact={contact}
+                heading="You’re connected"
+                description="Your request was accepted. Reach out to the owner to arrange the exchange."
+              />
+            ) : isLoadingContact ? (
+              <p className="listing-request-login" aria-live="polite">
+                Checking contact details…
               </p>
+            ) : (
+              <div className="listing-unavailable-note" role="status">
+                <h2>
+                  {listing.status === 'EXCHANGED'
+                    ? 'This item has been exchanged.'
+                    : 'This item is reserved.'}
+                </h2>
+                <p>
+                  {user
+                    ? 'Contact details are shared only with the student whose request was accepted.'
+                    : 'Log in to request items when they become available.'}
+                </p>
+              </div>
             ))}
+
+          {isOwner && contact && (
+            <ListingContactCard
+              contact={contact}
+              heading="Accepted student"
+              description="Contact them to arrange the handover."
+            />
+          )}
 
           {isOwner && (
             <>

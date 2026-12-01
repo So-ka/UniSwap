@@ -5,12 +5,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { QueryFailedError, Repository } from 'typeorm';
+import { Not, QueryFailedError, Repository } from 'typeorm';
 import {
   ListingRequest,
   ListingRequestStatus,
 } from '../database/entities/listing-request.entity';
-import { Listing } from '../database/entities/listing.entity';
+import { Listing, ListingStatus } from '../database/entities/listing.entity';
 import { CreateListingRequestDto } from './dto/create-listing-request.dto';
 
 export interface ListingRequestResponse {
@@ -18,9 +18,20 @@ export interface ListingRequestResponse {
   listingId: string;
   requesterId: string;
   requesterName: string;
+  contactEmail: string | null;
   message: string;
   status: ListingRequestStatus;
   createdAt: Date;
+}
+
+export interface ContactDetails {
+  name: string;
+  email: string;
+}
+
+export interface AcceptListingRequestResponse {
+  request: ListingRequestResponse;
+  contact: ContactDetails;
 }
 
 const ACTIVE_REQUEST_EXISTS =
@@ -51,6 +62,14 @@ export class RequestsService {
 
     if (listing.ownerId === requesterId) {
       throw new ForbiddenException('You cannot request your own listing.');
+    }
+
+    if (listing.status !== ListingStatus.AVAILABLE) {
+      throw new ConflictException(
+        listing.status === ListingStatus.RESERVED
+          ? 'This item is already reserved.'
+          : 'This listing is no longer accepting requests.',
+      );
     }
 
     const activeRequest = await this.requests.findOne({
@@ -85,6 +104,133 @@ export class RequestsService {
       }
       throw error;
     }
+  }
+
+  async accept(
+    listingId: string,
+    requestId: string,
+    ownerId: string,
+  ): Promise<AcceptListingRequestResponse> {
+    try {
+      return await this.requests.manager.transaction(async (manager) => {
+        const listing = await manager.findOne(Listing, {
+          where: { id: listingId },
+          relations: { owner: true },
+        });
+
+        if (!listing) {
+          throw new NotFoundException('Listing not found.');
+        }
+        if (listing.ownerId !== ownerId) {
+          throw new ForbiddenException(
+            'Only the owner can accept requests for this listing.',
+          );
+        }
+
+        const request = await manager.findOne(ListingRequest, {
+          where: { id: requestId, listingId },
+        });
+
+        if (!request) {
+          throw new NotFoundException('Request not found.');
+        }
+        if (listing.status !== ListingStatus.AVAILABLE) {
+          throw new ConflictException(
+            listing.status === ListingStatus.RESERVED
+              ? 'This item is already reserved.'
+              : 'This listing is no longer available.',
+          );
+        }
+        if (request.status !== ListingRequestStatus.PENDING) {
+          throw new ConflictException('This request has already been handled.');
+        }
+
+        await manager.update(
+          ListingRequest,
+          {
+            listingId,
+            status: ListingRequestStatus.PENDING,
+            id: Not(request.id),
+          },
+          { status: ListingRequestStatus.DECLINED },
+        );
+
+        request.status = ListingRequestStatus.ACCEPTED;
+        const accepted = await manager.save(request);
+
+        listing.status = ListingStatus.RESERVED;
+        await manager.save(listing);
+
+        const acceptedWithRequester = await manager.findOneOrFail(
+          ListingRequest,
+          {
+            where: { id: accepted.id },
+            relations: { requester: true },
+          },
+        );
+
+        return {
+          request: toListingRequestResponse(acceptedWithRequester),
+          contact: {
+            name: acceptedWithRequester.requester.name,
+            email: acceptedWithRequester.requester.email,
+          },
+        };
+      });
+    } catch (error: unknown) {
+      if (isUniqueViolation(error)) {
+        throw new ConflictException('This item is already reserved.');
+      }
+      throw error;
+    }
+  }
+
+  async findContact(
+    listingId: string,
+    viewerId: string,
+  ): Promise<{ contact: ContactDetails }> {
+    const listing = await this.listings.findOne({
+      where: { id: listingId },
+      relations: { owner: true },
+    });
+
+    if (!listing) {
+      throw new NotFoundException('Listing not found.');
+    }
+
+    const accepted = await this.requests.findOne({
+      where: {
+        listingId,
+        status: ListingRequestStatus.ACCEPTED,
+      },
+      relations: { requester: true },
+    });
+
+    if (listing.ownerId === viewerId) {
+      if (!accepted) {
+        throw new NotFoundException('No request has been accepted yet.');
+      }
+
+      return {
+        contact: {
+          name: accepted.requester.name,
+          email: accepted.requester.email,
+        },
+      };
+    }
+
+    if (!accepted || accepted.requesterId !== viewerId) {
+      throw new ForbiddenException(
+        'Contact details are shared only after a request is accepted.',
+      );
+    }
+
+    return {
+      contact: {
+        name: listing.owner.name,
+        email: listing.owner.email,
+      },
+    };
   }
 
   async findForOwner(
@@ -127,6 +273,10 @@ function toListingRequestResponse(
     listingId: request.listingId,
     requesterId: request.requesterId,
     requesterName: request.requester.name,
+    contactEmail:
+      request.status === ListingRequestStatus.ACCEPTED
+        ? request.requester.email
+        : null,
     message: request.message,
     status: request.status,
     createdAt: request.createdAt,
