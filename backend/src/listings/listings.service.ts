@@ -167,6 +167,20 @@ export class ListingsService {
     return toListingResponse(saved);
   }
 
+  async markExchanged(id: string, userId: string): Promise<ListingResponse> {
+    const listing = await this.findOwned(id, userId);
+    listing.status = ListingStatus.EXCHANGED;
+    return toListingResponse(await this.listings.save(listing));
+  }
+
+  async findByOwner(ownerId: string): Promise<ListingResponse[]> {
+    const items = await this.listings.find({
+      where: { ownerId },
+      order: { createdAt: 'DESC', id: 'DESC' },
+    });
+    return items.map(toListingResponse);
+  }
+
   async remove(id: string, userId: string): Promise<void> {
     const listing = await this.findOwned(id, userId);
 

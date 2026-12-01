@@ -45,6 +45,9 @@ export function Layout() {
             {!isLoading &&
               (user ? (
                 <>
+                  <NavLink className="nav-link" to="/listings/mine">
+                    My listings
+                  </NavLink>
                   <span className="user-chip" title={user.email}>
                     {user.name}
                   </span>

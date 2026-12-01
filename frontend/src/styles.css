@@ -544,6 +544,15 @@ textarea:focus-visible {
   gap: 18px;
 }
 
+.feature-card .status-badge {
+  margin: 14px 0 10px;
+}
+
+.feature-card .status-exchanged {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fffdf7;
+}
+
 .feature-card {
   position: relative;
   min-height: 235px;

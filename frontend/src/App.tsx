@@ -7,6 +7,7 @@ import { HomePage } from './pages/HomePage';
 import { ListingDetailPage } from './pages/ListingDetailPage';
 import { ListingsPage } from './pages/ListingsPage';
 import { LoginPage } from './pages/LoginPage';
+import { MyListingsPage } from './pages/MyListingsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { RegisterPage } from './pages/RegisterPage';
 
@@ -21,6 +22,7 @@ export function App() {
         <Route path="listings/:id" element={<ListingDetailPage />} />
         <Route element={<ProtectedRoute />}>
           <Route path="listings/new" element={<CreateListingPage />} />
+          <Route path="listings/mine" element={<MyListingsPage />} />
           <Route path="listings/:id/edit" element={<EditListingPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />

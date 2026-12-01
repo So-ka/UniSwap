@@ -19,6 +19,12 @@ export const CONDITION_LABELS: Record<string, string> = {
   poor: 'Poor',
 };
 
+export const STATUS_LABELS: Record<string, string> = {
+  AVAILABLE: 'Available',
+  RESERVED: 'Reserved',
+  EXCHANGED: 'Exchanged',
+};
+
 export const LISTING_CATEGORIES: ListingOption[] = Object.entries(
   CATEGORY_LABELS,
 ).map(([value, label]) => ({ value, label }));
