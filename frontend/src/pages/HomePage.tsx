@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
-import { ListingBrowser } from '../components/ListingBrowser';
 
 export function HomePage() {
   const { user } = useAuth();
@@ -25,6 +24,9 @@ export function HomePage() {
                 Join with university email
               </Link>
             )}
+            <Link className="text-link" to="/listings">
+              Browse listings <span aria-hidden="true">→</span>
+            </Link>
             <a className="text-link" href="#how-it-works">
               See how it works <span aria-hidden="true">↓</span>
             </a>
@@ -55,8 +57,6 @@ export function HomePage() {
           </article>
         </div>
       </section>
-
-      <ListingBrowser />
 
       <section className="how-section" id="how-it-works">
         <div className="section-heading">

@@ -1,10 +1,14 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   NotFoundException,
   Param,
   Post,
+  Put,
   Query,
   Req,
   Res,
@@ -17,6 +21,7 @@ import { Request, Response } from 'express';
 import { SessionAuthGuard } from '../auth/session-auth.guard';
 import { CreateListingDto } from './dto/create-listing.dto';
 import { ListListingsQueryDto } from './dto/list-listings-query.dto';
+import { UpdateListingDto } from './dto/update-listing.dto';
 import { MAX_PHOTO_BYTES } from './listing.constants';
 import {
   ListingDetailResponse,
@@ -75,5 +80,32 @@ export class ListingsController {
     @Param('id') id: string,
   ): Promise<{ listing: ListingDetailResponse }> {
     return { listing: await this.listingsService.findOne(id) };
+  }
+
+  @Put(':id')
+  @UseGuards(SessionAuthGuard)
+  @UseInterceptors(
+    FileInterceptor('photo', { limits: { fileSize: MAX_PHOTO_BYTES, files: 1 } }),
+  )
+  async update(
+    @Param('id') id: string,
+    @Body() input: UpdateListingDto,
+    @Req() request: Request,
+    @UploadedFile() photo?: UploadedPhoto,
+  ): Promise<{ listing: ListingResponse }> {
+    const listing = await this.listingsService.update(
+      id,
+      request.session.userId!,
+      input,
+      photo,
+    );
+    return { listing };
+  }
+
+  @Delete(':id')
+  @UseGuards(SessionAuthGuard)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  remove(@Param('id') id: string, @Req() request: Request): Promise<void> {
+    return this.listingsService.remove(id, request.session.userId!);
   }
 }

@@ -1,26 +1,10 @@
-import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { ApiError, apiRequest, resolveApiUrl } from '../api/client';
+import { useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { apiRequest, resolveApiUrl } from '../api/client';
+import { useAuth } from '../auth/AuthContext';
+import { ListingUnavailable } from '../components/ListingUnavailable';
 import { CATEGORY_LABELS, CONDITION_LABELS } from '../listings/listingOptions';
-
-interface ListingDetail {
-  id: string;
-  ownerId: string;
-  ownerName: string;
-  title: string;
-  description: string;
-  category: string;
-  condition: string;
-  photoUrl: string | null;
-  isFree: boolean;
-  exchangeFor: string | null;
-  status: string;
-  createdAt: string;
-}
-
-interface ListingDetailResponse {
-  listing: ListingDetail;
-}
+import { useListing } from '../listings/useListing';
 
 const STATUS_LABELS: Record<string, string> = {
   AVAILABLE: 'Available',
@@ -44,88 +28,51 @@ function formatDate(value: string): string {
 
 export function ListingDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const [listing, setListing] = useState<ListingDetail | null>(null);
-  const [error, setError] = useState('');
-  const [isNotFound, setIsNotFound] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { listing, error, isNotFound, isLoading } = useListing(id);
+  const [deleteError, setDeleteError] = useState('');
+  const [isDeleting, setIsDeleting] = useState(false);
 
-  useEffect(() => {
-    let cancelled = false;
-    setIsLoading(true);
-    setError('');
-    setIsNotFound(false);
+  if (isLoading || isNotFound || error || !listing) {
+    return (
+      <ListingUnavailable
+        isLoading={isLoading}
+        isNotFound={isNotFound}
+        error={error}
+      />
+    );
+  }
 
-    apiRequest<ListingDetailResponse>(
-      `/listings/${encodeURIComponent(id ?? '')}`,
-    )
-      .then((result) => {
-        if (!cancelled) setListing(result.listing);
-      })
-      .catch((requestError: unknown) => {
-        if (cancelled) return;
+  const isOwner = user?.id === listing.ownerId;
 
-        if (requestError instanceof ApiError && requestError.status === 404) {
-          setIsNotFound(true);
-          return;
-        }
+  const handleDelete = async () => {
+    if (!window.confirm(`Delete "${listing.title}"? This can’t be undone.`)) {
+      return;
+    }
 
-        setError(
-          requestError instanceof Error
-            ? requestError.message
-            : 'The listing could not be loaded.',
-        );
-      })
-      .finally(() => {
-        if (!cancelled) setIsLoading(false);
+    setDeleteError('');
+    setIsDeleting(true);
+    try {
+      await apiRequest<void>(`/listings/${encodeURIComponent(listing.id)}`, {
+        method: 'DELETE',
       });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [id]);
-
-  if (isLoading) {
-    return (
-      <main className="route-state" aria-live="polite">
-        <span className="spinner" aria-hidden="true" />
-        <p>Loading listing…</p>
-      </main>
-    );
-  }
-
-  if (isNotFound) {
-    return (
-      <main className="route-state">
-        <span className="eyebrow">Not found</span>
-        <h1>This listing isn’t here.</h1>
-        <p>It may have been removed or the link may be incorrect.</p>
-        <Link className="button" to="/">
-          Return home
-        </Link>
-      </main>
-    );
-  }
-
-  if (error || !listing) {
-    return (
-      <main className="route-state">
-        <span className="eyebrow">Something went wrong</span>
-        <h1>We couldn’t load this listing.</h1>
-        <div className="alert" role="alert">
-          {error || 'The listing could not be loaded.'}
-        </div>
-        <Link className="button" to="/">
-          Return home
-        </Link>
-      </main>
-    );
-  }
+      navigate('/listings', { replace: true });
+    } catch (requestError) {
+      setDeleteError(
+        requestError instanceof Error
+          ? requestError.message
+          : 'The listing could not be deleted.',
+      );
+      setIsDeleting(false);
+    }
+  };
 
   const statusLabel = STATUS_LABELS[listing.status] ?? listing.status;
 
   return (
     <main className="listing-detail">
-      <Link className="text-link listing-back" to="/#listings">
+      <Link className="text-link listing-back" to="/listings">
         <span aria-hidden="true">←</span> Back to listings
       </Link>
 
@@ -184,6 +131,30 @@ export function ListingDetailPage() {
               <dd>{statusLabel}</dd>
             </div>
           </dl>
+
+          {isOwner && (
+            <>
+              {deleteError && (
+                <div className="alert" role="alert">{deleteError}</div>
+              )}
+              <div className="listing-owner-actions">
+                <Link
+                  className="button button-small"
+                  to={`/listings/${listing.id}/edit`}
+                >
+                  Edit listing
+                </Link>
+                <button
+                  className="button button-small button-ghost button-danger"
+                  type="button"
+                  onClick={handleDelete}
+                  disabled={isDeleting}
+                >
+                  {isDeleting ? 'Deleting…' : 'Delete listing'}
+                </button>
+              </div>
+            </>
+          )}
         </div>
       </article>
     </main>

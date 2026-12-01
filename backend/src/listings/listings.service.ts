@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { mkdir, unlink, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -11,6 +12,7 @@ import { Repository } from 'typeorm';
 import { Listing, ListingStatus } from '../database/entities/listing.entity';
 import { CreateListingDto } from './dto/create-listing.dto';
 import { ListListingsQueryDto } from './dto/list-listings-query.dto';
+import { UpdateListingDto } from './dto/update-listing.dto';
 import { ALLOWED_PHOTO_TYPES, MAX_PHOTO_BYTES } from './listing.constants';
 
 export interface UploadedPhoto {
@@ -67,6 +69,31 @@ function hasImageSignature(buffer: Buffer, mimetype: string): boolean {
   }
 }
 
+function toPhotoUrl(photoName: string): string {
+  return `/api/listings/photos/${photoName}`;
+}
+
+async function savePhoto(photo: UploadedPhoto): Promise<string> {
+  const extension = ALLOWED_PHOTO_TYPES[photo.mimetype];
+
+  if (!extension || !hasImageSignature(photo.buffer, photo.mimetype)) {
+    throw new BadRequestException('Photo must be a JPG, PNG or WebP image.');
+  }
+  if (photo.size > MAX_PHOTO_BYTES) {
+    throw new BadRequestException('Photo must be 2 MB or smaller.');
+  }
+
+  const photoName = `${randomUUID()}.${extension}`;
+  await mkdir(UPLOAD_DIR, { recursive: true });
+  await writeFile(join(UPLOAD_DIR, photoName), photo.buffer);
+  return photoName;
+}
+
+// A missing file must not fail the request that already changed the database.
+async function deletePhoto(photoUrl: string): Promise<void> {
+  await unlink(join(UPLOAD_DIR, basename(photoUrl))).catch(() => undefined);
+}
+
 @Injectable()
 export class ListingsService {
   constructor(
@@ -79,22 +106,7 @@ export class ListingsService {
     input: CreateListingDto,
     photo?: UploadedPhoto,
   ): Promise<ListingResponse> {
-    let photoName: string | null = null;
-
-    if (photo) {
-      const extension = ALLOWED_PHOTO_TYPES[photo.mimetype];
-
-      if (!extension || !hasImageSignature(photo.buffer, photo.mimetype)) {
-        throw new BadRequestException('Photo must be a JPG, PNG or WebP image.');
-      }
-      if (photo.size > MAX_PHOTO_BYTES) {
-        throw new BadRequestException('Photo must be 2 MB or smaller.');
-      }
-
-      photoName = `${randomUUID()}.${extension}`;
-      await mkdir(UPLOAD_DIR, { recursive: true });
-      await writeFile(join(UPLOAD_DIR, photoName), photo.buffer);
-    }
+    const photoName = photo ? await savePhoto(photo) : null;
 
     const listing = this.listings.create({
       ownerId,
@@ -104,7 +116,7 @@ export class ListingsService {
       condition: input.condition ?? 'good',
       isFree: input.isFree,
       exchangeFor: input.isFree ? null : (input.exchangeFor ?? null),
-      photoUrl: photoName ? `/api/listings/photos/${photoName}` : null,
+      photoUrl: photoName ? toPhotoUrl(photoName) : null,
       status: ListingStatus.AVAILABLE,
     });
 
@@ -112,10 +124,70 @@ export class ListingsService {
       return toListingResponse(await this.listings.save(listing));
     } catch (error: unknown) {
       if (photoName) {
-        await unlink(join(UPLOAD_DIR, photoName)).catch(() => undefined);
+        await deletePhoto(toPhotoUrl(photoName));
       }
       throw error;
     }
+  }
+
+  async update(
+    id: string,
+    userId: string,
+    input: UpdateListingDto,
+    photo?: UploadedPhoto,
+  ): Promise<ListingResponse> {
+    const listing = await this.findOwned(id, userId);
+    const previousPhotoUrl = listing.photoUrl;
+    const newPhotoUrl = photo ? toPhotoUrl(await savePhoto(photo)) : null;
+
+    Object.assign(listing, {
+      title: input.title,
+      description: input.description,
+      category: input.category,
+      condition: input.condition,
+      isFree: input.isFree,
+      exchangeFor: input.isFree ? null : (input.exchangeFor ?? null),
+      photoUrl: newPhotoUrl ?? (input.removePhoto ? null : previousPhotoUrl),
+    });
+
+    let saved: Listing;
+    try {
+      saved = await this.listings.save(listing);
+    } catch (error: unknown) {
+      if (newPhotoUrl) {
+        await deletePhoto(newPhotoUrl);
+      }
+      throw error;
+    }
+
+    if (previousPhotoUrl && previousPhotoUrl !== saved.photoUrl) {
+      await deletePhoto(previousPhotoUrl);
+    }
+
+    return toListingResponse(saved);
+  }
+
+  async remove(id: string, userId: string): Promise<void> {
+    const listing = await this.findOwned(id, userId);
+
+    await this.listings.delete({ id: listing.id });
+
+    if (listing.photoUrl) {
+      await deletePhoto(listing.photoUrl);
+    }
+  }
+
+  private async findOwned(id: string, userId: string): Promise<Listing> {
+    const listing = await this.listings.findOne({ where: { id } });
+
+    if (!listing) {
+      throw new NotFoundException('Listing not found.');
+    }
+    if (listing.ownerId !== userId) {
+      throw new ForbiddenException('Only the owner can change this listing.');
+    }
+
+    return listing;
   }
 
   async findOne(id: string): Promise<ListingDetailResponse> {
