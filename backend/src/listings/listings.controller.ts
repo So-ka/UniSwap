@@ -61,6 +61,16 @@ export class ListingsController {
     return this.listingsService.findPage(query);
   }
 
+  @Get('mine')
+  @UseGuards(SessionAuthGuard)
+  async listMine(
+    @Req() request: Request,
+  ): Promise<{ items: ListingResponse[] }> {
+    return {
+      items: await this.listingsService.findByOwner(request.session.userId!),
+    };
+  }
+
   @Get('photos/:name')
   getPhoto(@Param('name') name: string, @Res() response: Response): void {
     if (!PHOTO_NAME.test(name)) {
@@ -98,6 +108,20 @@ export class ListingsController {
       request.session.userId!,
       input,
       photo,
+    );
+    return { listing };
+  }
+
+  @Post(':id/exchange')
+  @UseGuards(SessionAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  async markExchanged(
+    @Param('id') id: string,
+    @Req() request: Request,
+  ): Promise<{ listing: ListingResponse }> {
+    const listing = await this.listingsService.markExchanged(
+      id,
+      request.session.userId!,
     );
     return { listing };
   }

@@ -1,26 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { apiRequest, resolveApiUrl } from '../api/client';
+import { apiRequest } from '../api/client';
 import {
-  CATEGORY_LABELS,
-  CONDITION_LABELS,
   LISTING_CATEGORIES,
   LISTING_CONDITIONS,
 } from '../listings/listingOptions';
-
-interface Listing {
-  id: string;
-  title: string;
-  category: string;
-  condition: string;
-  photoUrl: string | null;
-  isFree: boolean;
-  exchangeFor: string | null;
-  status: string;
-}
+import { ListingCard, type ListingSummary } from './ListingCard';
 
 interface ListingPage {
-  items: Listing[];
+  items: ListingSummary[];
   page: number;
   totalPages: number;
   total: number;
@@ -184,44 +171,7 @@ export function ListingBrowser() {
       {data && data.items.length > 0 && (
         <div className="feature-grid">
           {data.items.map((listing) => (
-            <Link
-              className="feature-card listing-card-link"
-              key={listing.id}
-              to={`/listings/${listing.id}`}
-              aria-label={`View ${listing.title}`}
-            >
-              {listing.photoUrl ? (
-                <img
-                  src={resolveApiUrl(listing.photoUrl)}
-                  alt={listing.title}
-                  loading="lazy"
-                  style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover' }}
-                />
-              ) : (
-                <div
-                  className="feature-icon"
-                  aria-label="No photo"
-                  style={{ width: '100%', aspectRatio: '4 / 3' }}
-                >
-                  📦
-                </div>
-              )}
-              <h3>{listing.title}</h3>
-              <p>
-                {CATEGORY_LABELS[listing.category] ?? listing.category}
-                {listing.condition && (
-                  <>
-                    {' · '}
-                    {CONDITION_LABELS[listing.condition] ?? listing.condition}
-                  </>
-                )}
-              </p>
-              <p>
-                {listing.isFree
-                  ? 'Free'
-                  : `Exchange for: ${listing.exchangeFor ?? '—'}`}
-              </p>
-            </Link>
+            <ListingCard key={listing.id} listing={listing} />
           ))}
         </div>
       )}

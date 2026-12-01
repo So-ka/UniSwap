@@ -3,14 +3,12 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { apiRequest, resolveApiUrl } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { ListingUnavailable } from '../components/ListingUnavailable';
-import { CATEGORY_LABELS, CONDITION_LABELS } from '../listings/listingOptions';
+import {
+  CATEGORY_LABELS,
+  CONDITION_LABELS,
+  STATUS_LABELS,
+} from '../listings/listingOptions';
 import { useListing } from '../listings/useListing';
-
-const STATUS_LABELS: Record<string, string> = {
-  AVAILABLE: 'Available',
-  RESERVED: 'Reserved',
-  EXCHANGED: 'Exchanged',
-};
 
 function formatDate(value: string): string {
   const date = new Date(value);
@@ -33,6 +31,9 @@ export function ListingDetailPage() {
   const { listing, error, isNotFound, isLoading } = useListing(id);
   const [deleteError, setDeleteError] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
+  const [exchangeError, setExchangeError] = useState('');
+  const [isExchanging, setIsExchanging] = useState(false);
+  const [exchangedId, setExchangedId] = useState('');
 
   if (isLoading || isNotFound || error || !listing) {
     return (
@@ -68,7 +69,36 @@ export function ListingDetailPage() {
     }
   };
 
-  const statusLabel = STATUS_LABELS[listing.status] ?? listing.status;
+  const handleExchange = async () => {
+    if (
+      !window.confirm(
+        `Mark "${listing.title}" as exchanged? It will be removed from browsing and search. This can’t be undone.`,
+      )
+    ) {
+      return;
+    }
+
+    setExchangeError('');
+    setIsExchanging(true);
+    try {
+      await apiRequest(
+        `/listings/${encodeURIComponent(listing.id)}/exchange`,
+        { method: 'POST' },
+      );
+      setExchangedId(listing.id);
+    } catch (requestError) {
+      setExchangeError(
+        requestError instanceof Error
+          ? requestError.message
+          : 'The listing could not be updated.',
+      );
+    } finally {
+      setIsExchanging(false);
+    }
+  };
+
+  const status = exchangedId === listing.id ? 'EXCHANGED' : listing.status;
+  const statusLabel = STATUS_LABELS[status] ?? status;
 
   return (
     <main className="listing-detail">
@@ -98,7 +128,7 @@ export function ListingDetailPage() {
 
           <div className="listing-detail-heading">
             <h1 id="listing-detail-title">{listing.title}</h1>
-            <span className={`status-badge status-${listing.status.toLowerCase()}`}>
+            <span className={`status-badge status-${status.toLowerCase()}`}>
               {statusLabel}
             </span>
           </div>
@@ -134,12 +164,25 @@ export function ListingDetailPage() {
 
           {isOwner && (
             <>
+              {exchangeError && (
+                <div className="alert" role="alert">{exchangeError}</div>
+              )}
               {deleteError && (
                 <div className="alert" role="alert">{deleteError}</div>
               )}
               <div className="listing-owner-actions">
+                {status !== 'EXCHANGED' && (
+                  <button
+                    className="button button-small"
+                    type="button"
+                    onClick={handleExchange}
+                    disabled={isExchanging || isDeleting}
+                  >
+                    {isExchanging ? 'Saving…' : 'Mark as exchanged'}
+                  </button>
+                )}
                 <Link
-                  className="button button-small"
+                  className="button button-small button-ghost"
                   to={`/listings/${listing.id}/edit`}
                 >
                   Edit listing
@@ -148,7 +191,7 @@ export function ListingDetailPage() {
                   className="button button-small button-ghost button-danger"
                   type="button"
                   onClick={handleDelete}
-                  disabled={isDeleting}
+                  disabled={isDeleting || isExchanging}
                 >
                   {isDeleting ? 'Deleting…' : 'Delete listing'}
                 </button>
