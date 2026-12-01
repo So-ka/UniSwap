@@ -94,10 +94,10 @@ export function ListingBrowser() {
   };
 
   return (
-    <section className="how-section" id="listings" aria-labelledby="listings-title">
+    <section className="how-section" aria-labelledby="listings-title">
       <div className="section-heading">
         <span className="eyebrow">Browse</span>
-        <h2 id="listings-title">Latest listings</h2>
+        <h1 id="listings-title">Latest listings</h1>
       </div>
 
       <div className="listing-filters">

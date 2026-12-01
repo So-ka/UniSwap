@@ -520,6 +520,7 @@ textarea:focus-visible {
   color: #aabebb;
 }
 
+.section-heading h1,
 .section-heading h2 {
   margin: 16px 0 0;
   font-family: Georgia, "Times New Roman", serif;
@@ -1095,6 +1096,30 @@ textarea:focus-visible {
   }
 }
 
+.listing-owner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.button-danger {
+  border-color: rgba(161, 61, 53, 0.35);
+  color: var(--danger);
+}
+
+.button-danger:hover:not(:disabled) {
+  background: var(--danger-bg);
+}
+
+.listing-form-photo {
+  width: 100%;
+  margin-top: 16px;
+  border-radius: 9px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
 @media (max-width: 960px) {
   .hero {
     min-height: auto;
@@ -1259,6 +1284,7 @@ textarea:focus-visible {
     padding-bottom: 75px;
   }
 
+  .section-heading h1,
   .section-heading h2 {
     font-size: 2.6rem;
   }

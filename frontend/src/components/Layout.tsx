@@ -39,6 +39,9 @@ export function Layout() {
             <NavLink className="nav-link" to="/listings/new">
               Create listing
             </NavLink>
+            <NavLink className="nav-link" to="/listings" end>
+              Listings
+            </NavLink>
             {!isLoading &&
               (user ? (
                 <>
