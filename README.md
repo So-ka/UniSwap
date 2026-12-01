@@ -70,9 +70,10 @@ The versioned migrations create:
 - `listings`: owner, item details, category, condition, photo URL,
   free/exchange details, status (`AVAILABLE`, `RESERVED`, or `EXCHANGED`), and
   timestamps.
-- `listing_requests`: the listing, requesting student, message, `PENDING`
-  status, and timestamps. A partial unique index enforces one active request
-  per student per listing.
+- `listing_requests`: the listing, requesting student, message, status
+  (`PENDING`, `ACCEPTED`, or `DECLINED`), and timestamps. A partial unique index
+  enforces one active request per student per listing, and another allows at
+  most one accepted request per listing.
 
 See [`docs/database-schema.md`](docs/database-schema.md) for the complete
 schema and relationship. Database files and secrets are intentionally ignored

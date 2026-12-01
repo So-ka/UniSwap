@@ -53,11 +53,12 @@ erDiagram
   `new`, `like_new`, `good`, `fair`, and `poor`.
 - `password_hash` contains a bcrypt hash and is excluded from normal entity
   queries. There is no plaintext-password column.
-- `listing_requests.status` is limited to `PENDING`.
+- `listing_requests.status` is limited to `PENDING`, `ACCEPTED`, or `DECLINED`.
 - A partial unique index on `listing_requests (listing_id, requester_id)` where
   `status = 'PENDING'` enforces one active request per student per listing.
+- A partial unique index on `listing_requests (listing_id)` where
+  `status = 'ACCEPTED'` enforces at most one accepted request per listing.
+- Accepting a request moves it to `ACCEPTED`, moves the listing to `RESERVED`,
+  and moves every other pending request for that listing to `DECLINED`.
+- Contact details are shared only between the owner and the accepted requester.
 - Deleting a listing or a requesting user cascades to its listing requests.
-
-The listing and request tables are introduced now so later sprints can add
-workflows without replacing the schema. Accept/decline request transitions and
-moderation endpoints are not exposed yet.

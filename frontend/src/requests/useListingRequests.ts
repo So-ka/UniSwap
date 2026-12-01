@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { apiRequest } from '../api/client';
 
 export interface ListingRequest {
@@ -6,6 +6,7 @@ export interface ListingRequest {
   listingId: string;
   requesterId: string;
   requesterName: string;
+  contactEmail: string | null;
   message: string;
   status: string;
   createdAt: string;
@@ -13,6 +14,10 @@ export interface ListingRequest {
 
 interface ListingRequestsResponse {
   items: ListingRequest[];
+}
+
+interface AcceptListingRequestResponse {
+  request: ListingRequest;
 }
 
 export function useListingRequests(id: string | undefined) {
@@ -50,5 +55,27 @@ export function useListingRequests(id: string | undefined) {
     };
   }, [id]);
 
-  return { items, error, isLoading };
+  const accept = useCallback(
+    async (requestId: string): Promise<ListingRequest> => {
+      const result = await apiRequest<AcceptListingRequestResponse>(
+        `/listings/${encodeURIComponent(id ?? '')}/requests/${encodeURIComponent(requestId)}/accept`,
+        { method: 'POST' },
+      );
+
+      setItems((current) =>
+        current?.map((item) => {
+          if (item.id === result.request.id) return result.request;
+          if (item.status === 'PENDING') {
+            return { ...item, status: 'DECLINED' };
+          }
+          return item;
+        }) ?? null,
+      );
+
+      return result.request;
+    },
+    [id],
+  );
+
+  return { items, error, isLoading, accept };
 }

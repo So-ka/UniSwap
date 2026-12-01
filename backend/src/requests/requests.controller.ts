@@ -2,6 +2,8 @@ import {
   Body,
   Controller,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   Post,
   Req,
@@ -11,6 +13,7 @@ import { Request } from 'express';
 import { SessionAuthGuard } from '../auth/session-auth.guard';
 import { CreateListingRequestDto } from './dto/create-listing-request.dto';
 import {
+  AcceptListingRequestResponse,
   ListingRequestResponse,
   RequestsService,
 } from './requests.service';
@@ -32,6 +35,21 @@ export class RequestsController {
       input,
     );
     return { request: listingRequest };
+  }
+
+  @Post(':requestId/accept')
+  @UseGuards(SessionAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  async accept(
+    @Param('listingId') listingId: string,
+    @Param('requestId') requestId: string,
+    @Req() request: Request,
+  ): Promise<AcceptListingRequestResponse> {
+    return this.requestsService.accept(
+      listingId,
+      requestId,
+      request.session.userId!,
+    );
   }
 
   @Get()

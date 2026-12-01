@@ -14,6 +14,8 @@ import { User } from './user.entity';
 
 export enum ListingRequestStatus {
   PENDING = 'PENDING',
+  ACCEPTED = 'ACCEPTED',
+  DECLINED = 'DECLINED',
 }
 
 @Entity({ name: 'listing_requests' })
@@ -21,9 +23,13 @@ export enum ListingRequestStatus {
   unique: true,
   where: `"status" = 'PENDING'`,
 })
+@Index('UQ_listing_requests_accepted', ['listingId'], {
+  unique: true,
+  where: `"status" = 'ACCEPTED'`,
+})
 @Check(
   'CHK_listing_requests_status',
-  `"status" IN ('PENDING')`,
+  `"status" IN ('PENDING', 'ACCEPTED', 'DECLINED')`,
 )
 export class ListingRequest {
   @PrimaryGeneratedColumn('uuid')

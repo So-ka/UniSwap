@@ -25,6 +25,12 @@ export const STATUS_LABELS: Record<string, string> = {
   EXCHANGED: 'Exchanged',
 };
 
+export const REQUEST_STATUS_LABELS: Record<string, string> = {
+  PENDING: 'Pending',
+  ACCEPTED: 'Accepted',
+  DECLINED: 'Declined',
+};
+
 export const LISTING_CATEGORIES: ListingOption[] = Object.entries(
   CATEGORY_LABELS,
 ).map(([value, label]) => ({ value, label }));
