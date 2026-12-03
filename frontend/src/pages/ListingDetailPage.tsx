@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthContext';
 import { ListingContactCard } from '../components/ListingContactCard';
 import { ListingRequestForm } from '../components/ListingRequestForm';
 import { ListingUnavailable } from '../components/ListingUnavailable';
+import { ReportListingForm } from '../components/ReportListingForm';
 import {
   CATEGORY_LABELS,
   CONDITION_LABELS,
@@ -205,6 +206,8 @@ export function ListingDetailPage() {
                 </p>
               </div>
             ))}
+
+          {!isOwner && user && <ReportListingForm listingId={listing.id} />}
 
           {isOwner && contact && (
             <ListingContactCard

@@ -8,6 +8,8 @@ erDiagram
   USERS ||--o{ LISTINGS : owns
   USERS ||--o{ LISTING_REQUESTS : sends
   LISTINGS ||--o{ LISTING_REQUESTS : receives
+  USERS ||--o{ LISTING_REPORTS : files
+  LISTINGS ||--o{ LISTING_REPORTS : receives
 
   USERS {
     uuid id PK
@@ -42,6 +44,16 @@ erDiagram
     datetime created_at
     datetime updated_at
   }
+
+  LISTING_REPORTS {
+    uuid id PK
+    uuid listing_id FK
+    uuid reporter_id FK
+    text reason
+    varchar status
+    datetime created_at
+    datetime updated_at
+  }
 ```
 
 ## Constraints
@@ -62,3 +74,9 @@ erDiagram
   and moves every other pending request for that listing to `DECLINED`.
 - Contact details are shared only between the owner and the accepted requester.
 - Deleting a listing or a requesting user cascades to its listing requests.
+- `listing_reports.status` is limited to `PENDING`, `RESOLVED`, or `DISMISSED`.
+- A unique index on `listing_reports (listing_id, reporter_id)` allows each
+  student to report a given listing only once.
+- A report needs a reason of 1 to 500 characters. Owners cannot report their own
+  listings.
+- Deleting a listing or the reporting user cascades to its reports.

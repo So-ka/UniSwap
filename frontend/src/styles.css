@@ -1219,6 +1219,20 @@ textarea:focus-visible {
   line-height: 1.5;
 }
 
+.listing-report-toggle {
+  margin-top: 24px;
+}
+
+.listing-report-actions {
+  display: flex;
+  margin-top: 14px;
+  gap: 12px;
+}
+
+.listing-report-actions .button {
+  margin-top: 0;
+}
+
 .requests-panel {
   padding: 34px;
   border: 1px solid rgba(24, 61, 61, 0.1);

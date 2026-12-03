@@ -3,6 +3,7 @@ import { dirname, isAbsolute, join } from 'node:path';
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { ListingReport } from './entities/listing-report.entity';
 import { ListingRequest } from './entities/listing-request.entity';
 import { Listing } from './entities/listing.entity';
 import { User } from './entities/user.entity';
@@ -10,6 +11,7 @@ import { InitialSchema1731600000000 } from './migrations/1731600000000-InitialSc
 import { AddListingCondition1731600000001 } from './migrations/1731600000001-AddListingCondition';
 import { AddListingRequests1731600000002 } from './migrations/1731600000002-AddListingRequests';
 import { AcceptListingRequests1731600000003 } from './migrations/1731600000003-AcceptListingRequests';
+import { AddListingReports1731600000004 } from './migrations/1731600000004-AddListingReports';
 
 @Module({
   imports: [
@@ -24,7 +26,7 @@ import { AcceptListingRequests1731600000003 } from './migrations/1731600000003-A
             autoSave: false,
             dropSchema: true,
             synchronize: true,
-            entities: [User, Listing, ListingRequest],
+            entities: [User, Listing, ListingRequest, ListingReport],
           };
         }
 
@@ -42,12 +44,13 @@ import { AcceptListingRequests1731600000003 } from './migrations/1731600000003-A
           autoSave: true,
           synchronize: false,
           migrationsRun: true,
-          entities: [User, Listing, ListingRequest],
+          entities: [User, Listing, ListingRequest, ListingReport],
           migrations: [
             InitialSchema1731600000000,
             AddListingCondition1731600000001,
             AddListingRequests1731600000002,
             AcceptListingRequests1731600000003,
+            AddListingReports1731600000004,
           ],
         };
       },
