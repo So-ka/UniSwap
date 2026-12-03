@@ -45,6 +45,11 @@ export function Layout() {
             {!isLoading &&
               (user ? (
                 <>
+                  {user.role === 'admin' && (
+                    <NavLink className="nav-link" to="/admin">
+                      Admin
+                    </NavLink>
+                  )}
                   <NavLink className="nav-link" to="/listings/mine">
                     My listings
                   </NavLink>

@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -7,7 +8,7 @@ import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { compare, hash } from 'bcryptjs';
 import { QueryFailedError, Repository } from 'typeorm';
-import { User } from '../database/entities/user.entity';
+import { User, UserRole } from '../database/entities/user.entity';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import {
@@ -16,9 +17,12 @@ import {
 } from './auth.types';
 import { UniversityEmailService } from './university-email.service';
 
+const SUSPENDED_MESSAGE = 'This account has been suspended.';
+
 @Injectable()
 export class AuthService {
   private readonly hashRounds: number;
+  private readonly adminEmails: Set<string>;
 
   constructor(
     @InjectRepository(User)
@@ -30,6 +34,12 @@ export class AuthService {
     this.hashRounds = Number.isInteger(configuredRounds)
       ? Math.min(Math.max(configuredRounds, 10), 14)
       : 12;
+    this.adminEmails = new Set(
+      (config.get<string>('ADMIN_EMAILS') ?? '')
+        .split(',')
+        .map((email) => email.trim().toLowerCase())
+        .filter(Boolean),
+    );
   }
 
   async register(input: RegisterDto): Promise<AuthenticatedUser> {
@@ -46,6 +56,7 @@ export class AuthService {
       name: input.name.trim(),
       email,
       passwordHash: await hash(input.password, this.hashRounds),
+      role: this.adminEmails.has(email) ? UserRole.ADMIN : UserRole.STUDENT,
     });
 
     try {
@@ -84,6 +95,16 @@ export class AuthService {
       throw new UnauthorizedException('Incorrect email or password.');
     }
 
+    if (user.suspendedAt) {
+      throw new ForbiddenException(SUSPENDED_MESSAGE);
+    }
+
+    // Listing an email in ADMIN_EMAILS promotes that account at its next login.
+    if (this.adminEmails.has(email) && user.role !== UserRole.ADMIN) {
+      user.role = UserRole.ADMIN;
+      await this.users.update({ id: user.id }, { role: UserRole.ADMIN });
+    }
+
     return toAuthenticatedUser(user);
   }
 
@@ -92,6 +113,9 @@ export class AuthService {
 
     if (!user) {
       throw new UnauthorizedException('Your session is no longer valid.');
+    }
+    if (user.suspendedAt) {
+      throw new ForbiddenException(SUSPENDED_MESSAGE);
     }
 
     return toAuthenticatedUser(user);

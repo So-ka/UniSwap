@@ -1,9 +1,10 @@
-import { User } from '../database/entities/user.entity';
+import { User, UserRole } from '../database/entities/user.entity';
 
 export interface AuthenticatedUser {
   id: string;
   name: string;
   email: string;
+  role: UserRole;
   createdAt: Date;
 }
 
@@ -16,6 +17,7 @@ export function toAuthenticatedUser(user: User): AuthenticatedUser {
     id: user.id,
     name: user.name,
     email: user.email,
+    role: user.role,
     createdAt: user.createdAt,
   };
 }

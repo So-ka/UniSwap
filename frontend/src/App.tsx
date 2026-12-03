@@ -1,6 +1,8 @@
 import { Route, Routes } from 'react-router-dom';
+import { AdminRoute } from './auth/AdminRoute';
 import { ProtectedRoute } from './auth/ProtectedRoute';
 import { Layout } from './components/Layout';
+import { AdminPage } from './pages/AdminPage';
 import { CreateListingPage } from './pages/CreateListingPage';
 import { EditListingPage } from './pages/EditListingPage';
 import { HomePage } from './pages/HomePage';
@@ -26,6 +28,9 @@ export function App() {
           <Route path="listings/mine" element={<MyListingsPage />} />
           <Route path="listings/:id/edit" element={<EditListingPage />} />
           <Route path="listings/:id/requests" element={<ListingRequestsPage />} />
+        </Route>
+        <Route element={<AdminRoute />}>
+          <Route path="admin" element={<AdminPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>

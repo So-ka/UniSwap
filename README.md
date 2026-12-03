@@ -91,6 +91,15 @@ GitHub Pages hosts the starter frontend only. Set the repository variable
 `VITE_API_URL` to a deployed NestJS API URL when online registration and login
 are needed.
 
+## Administrators
+
+List the emails of administrators in `ADMIN_EMAILS` in `backend/.env`
+(comma-separated). An account with a listed email becomes an administrator when
+it registers or next logs in. Administrators see an **Admin** link that opens
+the moderation page: reports waiting for review, with actions to remove the
+listing, suspend the owner's account, or dismiss the report. Every action is
+recorded in the page's "Recent actions" list.
+
 ## Branch rules
 
 The detailed team workflow is in [`CONTRIBUTING.md`](CONTRIBUTING.md). In short:

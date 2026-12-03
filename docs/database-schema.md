@@ -16,6 +16,8 @@ erDiagram
     varchar name
     varchar email UK
     varchar password_hash
+    varchar role
+    datetime suspended_at
     datetime created_at
     datetime updated_at
   }
@@ -54,6 +56,17 @@ erDiagram
     datetime created_at
     datetime updated_at
   }
+
+  MODERATION_ACTIONS {
+    uuid id PK
+    varchar action
+    uuid admin_id
+    uuid target_user_id
+    uuid listing_id
+    varchar listing_title
+    text report_reason
+    datetime created_at
+  }
 ```
 
 ## Constraints
@@ -80,3 +93,10 @@ erDiagram
 - A report needs a reason of 1 to 500 characters. Owners cannot report their own
   listings.
 - Deleting a listing or the reporting user cascades to its reports.
+- `users.role` is `student` or `admin`. Emails listed in the `ADMIN_EMAILS`
+  setting get `admin` when they register or next log in.
+- `users.suspended_at` is set when an administrator suspends an account. A
+  suspended user cannot log in, and open sessions stop working on the next
+  request.
+- `moderation_actions` is an audit log. It has no foreign keys and keeps copies
+  of names and titles, so entries stay readable after a listing is removed.

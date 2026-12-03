@@ -90,7 +90,7 @@ async function savePhoto(photo: UploadedPhoto): Promise<string> {
 }
 
 // A missing file must not fail the request that already changed the database.
-async function deletePhoto(photoUrl: string): Promise<void> {
+export async function deletePhoto(photoUrl: string): Promise<void> {
   await unlink(join(UPLOAD_DIR, basename(photoUrl))).catch(() => undefined);
 }
 

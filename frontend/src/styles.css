@@ -1233,6 +1233,129 @@ textarea:focus-visible {
   margin-top: 0;
 }
 
+.admin-page {
+  display: grid;
+  width: min(900px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 56px 0 90px;
+  gap: 28px;
+}
+
+.admin-panel {
+  padding: 34px;
+  border: 1px solid rgba(24, 61, 61, 0.1);
+  border-radius: 24px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+
+.admin-panel h1,
+.admin-panel h2 {
+  margin: 12px 0 0;
+  color: var(--forest);
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.admin-panel h1 {
+  font-size: 2.2rem;
+}
+
+.admin-panel h2 {
+  font-size: 1.5rem;
+}
+
+.admin-empty {
+  margin: 20px 0 0;
+  color: var(--ink-soft);
+}
+
+.admin-notice {
+  margin: 18px 0 4px;
+  padding: 11px 13px;
+  border: 1px solid rgba(47, 99, 69, 0.2);
+  border-radius: 8px;
+  background: var(--mint);
+  color: #2f6345;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.admin-report-list,
+.admin-log {
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-report {
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+}
+
+.admin-report-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.admin-report-date {
+  color: #718080;
+  font-size: 0.76rem;
+}
+
+.admin-report-reason {
+  margin: 12px 0 0;
+  color: var(--ink);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.admin-report-meta {
+  display: grid;
+  margin: 14px 0 0;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px 24px;
+}
+
+.admin-report-meta dt {
+  color: #718080;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.admin-report-meta dd {
+  margin: 3px 0 0;
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+.admin-report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  gap: 12px;
+}
+
+.admin-log li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.88rem;
+  gap: 4px 6px;
+}
+
+.admin-log .admin-report-date {
+  margin-left: auto;
+}
+
 .requests-panel {
   padding: 34px;
   border: 1px solid rgba(24, 61, 61, 0.1);

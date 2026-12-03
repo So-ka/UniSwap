@@ -6,12 +6,14 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { ListingReport } from './entities/listing-report.entity';
 import { ListingRequest } from './entities/listing-request.entity';
 import { Listing } from './entities/listing.entity';
+import { ModerationAction } from './entities/moderation-action.entity';
 import { User } from './entities/user.entity';
 import { InitialSchema1731600000000 } from './migrations/1731600000000-InitialSchema';
 import { AddListingCondition1731600000001 } from './migrations/1731600000001-AddListingCondition';
 import { AddListingRequests1731600000002 } from './migrations/1731600000002-AddListingRequests';
 import { AcceptListingRequests1731600000003 } from './migrations/1731600000003-AcceptListingRequests';
 import { AddListingReports1731600000004 } from './migrations/1731600000004-AddListingReports';
+import { AddModeration1731600000005 } from './migrations/1731600000005-AddModeration';
 
 @Module({
   imports: [
@@ -26,7 +28,13 @@ import { AddListingReports1731600000004 } from './migrations/1731600000004-AddLi
             autoSave: false,
             dropSchema: true,
             synchronize: true,
-            entities: [User, Listing, ListingRequest, ListingReport],
+            entities: [
+              User,
+              Listing,
+              ListingRequest,
+              ListingReport,
+              ModerationAction,
+            ],
           };
         }
 
@@ -44,13 +52,20 @@ import { AddListingReports1731600000004 } from './migrations/1731600000004-AddLi
           autoSave: true,
           synchronize: false,
           migrationsRun: true,
-          entities: [User, Listing, ListingRequest, ListingReport],
+          entities: [
+            User,
+            Listing,
+            ListingRequest,
+            ListingReport,
+            ModerationAction,
+          ],
           migrations: [
             InitialSchema1731600000000,
             AddListingCondition1731600000001,
             AddListingRequests1731600000002,
             AcceptListingRequests1731600000003,
             AddListingReports1731600000004,
+            AddModeration1731600000005,
           ],
         };
       },

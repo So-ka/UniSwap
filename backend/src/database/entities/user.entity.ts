@@ -9,6 +9,11 @@ import {
 import { ListingRequest } from './listing-request.entity';
 import { Listing } from './listing.entity';
 
+export enum UserRole {
+  STUDENT = 'student',
+  ADMIN = 'admin',
+}
+
 @Entity({ name: 'users' })
 export class User {
   @PrimaryGeneratedColumn('uuid')
@@ -22,6 +27,12 @@ export class User {
 
   @Column({ name: 'password_hash', type: 'varchar', length: 100, select: false })
   passwordHash: string;
+
+  @Column({ type: 'varchar', length: 20, default: UserRole.STUDENT })
+  role: UserRole;
+
+  @Column({ name: 'suspended_at', type: 'datetime', nullable: true })
+  suspendedAt: Date | null;
 
   @OneToMany(() => Listing, (listing) => listing.owner)
   listings: Listing[];
