@@ -29,3 +29,5 @@ generated build output, or dependencies.
 - API errors are clear without exposing sensitive data.
 - The UI remains usable at narrow mobile widths.
 - Relevant documentation is updated.
+
+Commit messages should describe the change only; do not add co-author lines.
