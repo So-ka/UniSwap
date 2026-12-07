@@ -5,7 +5,12 @@ import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
 
 interface SearchResult {
-  items: Array<{ title: string; category: string; condition: string }>;
+  items: Array<{
+    title: string;
+    category: string;
+    condition: string;
+    isFree: boolean;
+  }>;
   total: number;
   totalPages: number;
 }
@@ -69,6 +74,16 @@ describe('listing search and filters (e2e)', () => {
         .field('isFree', 'true')
         .expect(201);
     }
+
+    await authenticated
+      .post('/api/listings')
+      .field('title', 'Ergonomic Chair')
+      .field('description', 'Swivel chair with adjustable height.')
+      .field('category', 'furniture')
+      .field('condition', 'fair')
+      .field('isFree', 'false')
+      .field('exchangeFor', 'A desk lamp')
+      .expect(201);
   });
 
   afterAll(async () => {
@@ -152,5 +167,54 @@ describe('listing search and filters (e2e)', () => {
     expect(body.items).toEqual([]);
     expect(body.total).toBe(0);
     expect(body.totalPages).toBe(1);
+  });
+
+  it('shows only free listings when the free filter is set', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/api/listings')
+      .query({ free: 'true', pageSize: 50 })
+      .expect(200);
+
+    const body = response.body as SearchResult;
+
+    expect(body.items.every((item) => item.isFree)).toBe(true);
+    expect(body.items.map((item) => item.title).sort()).toEqual(
+      ['Calculus Textbook', 'Desk Lamp', 'Graphing Calculator'].sort(),
+    );
+    expect(body.total).toBe(3);
+  });
+
+  it('accepts isFree as an alias for the free filter', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/api/listings')
+      .query({ isFree: 'true', q: 'calculus', pageSize: 50 })
+      .expect(200);
+
+    const body = response.body as SearchResult;
+
+    expect(body.items.every((item) => item.isFree)).toBe(true);
+    expect(body.items.map((item) => item.title).sort()).toEqual([
+      'Calculus Textbook',
+      'Graphing Calculator',
+    ]);
+  });
+
+  it('shows only non-free listings when free is false', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/api/listings')
+      .query({ free: 'false', pageSize: 50 })
+      .expect(200);
+
+    const body = response.body as SearchResult;
+
+    expect(body.items.map((item) => item.title)).toEqual(['Ergonomic Chair']);
+    expect(body.total).toBe(1);
+  });
+
+  it('rejects a free filter that is not a boolean', async () => {
+    await request(app.getHttpServer())
+      .get('/api/listings')
+      .query({ free: 'sometimes' })
+      .expect(400);
   });
 });

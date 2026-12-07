@@ -218,8 +218,18 @@ export class ListingsService {
   }
 
   async findPage(filters: ListListingsQueryDto): Promise<ListingPage> {
-    const { page, pageSize, q, search, category, condition } = filters;
+    const {
+      page,
+      pageSize,
+      q,
+      search,
+      category,
+      condition,
+      free,
+      isFree,
+    } = filters;
     const searchTerm = q ?? search;
+    const freeOnly = free ?? isFree;
 
     const query = this.listings
       .createQueryBuilder('listing')
@@ -240,6 +250,10 @@ export class ListingsService {
 
     if (condition) {
       query.andWhere('listing.condition = :condition', { condition });
+    }
+
+    if (freeOnly !== undefined) {
+      query.andWhere('listing.isFree = :isFree', { isFree: freeOnly });
     }
 
     const [items, total] = await query
