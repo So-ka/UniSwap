@@ -544,7 +544,7 @@ textarea:focus-visible {
   gap: 18px;
 }
 
-.feature-card .status-badge {
+.feature-card .listing-badge-row {
   margin: 14px 0 10px;
 }
 
@@ -760,6 +760,17 @@ textarea:focus-visible {
   line-height: 1.05;
 }
 
+.listing-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.listing-detail-heading .listing-badge-row {
+  justify-content: flex-end;
+}
+
 .status-badge {
   display: inline-flex;
   flex-shrink: 0;
@@ -769,6 +780,11 @@ textarea:focus-visible {
   font-weight: 850;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+.free-badge {
+  background: var(--yellow);
+  color: var(--forest);
 }
 
 .status-available {

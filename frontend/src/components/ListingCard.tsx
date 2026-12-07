@@ -45,10 +45,17 @@ export function ListingCard({ listing, showStatus = false }: ListingCardProps) {
           📦
         </div>
       )}
-      {showStatus && (
-        <span className={`status-badge status-${listing.status.toLowerCase()}`}>
-          {STATUS_LABELS[listing.status] ?? listing.status}
-        </span>
+      {(showStatus || listing.isFree) && (
+        <div className="listing-badge-row">
+          {showStatus && (
+            <span className={`status-badge status-${listing.status.toLowerCase()}`}>
+              {STATUS_LABELS[listing.status] ?? listing.status}
+            </span>
+          )}
+          {listing.isFree && (
+            <span className="status-badge free-badge">Free</span>
+          )}
+        </div>
       )}
       <h3>{listing.title}</h3>
       <p>
@@ -60,11 +67,9 @@ export function ListingCard({ listing, showStatus = false }: ListingCardProps) {
           </>
         )}
       </p>
-      <p>
-        {listing.isFree
-          ? 'Free'
-          : `Exchange for: ${listing.exchangeFor ?? '—'}`}
-      </p>
+      {!listing.isFree && (
+        <p>Exchange for: {listing.exchangeFor ?? '—'}</p>
+      )}
     </Link>
   );
 }

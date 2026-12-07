@@ -136,9 +136,14 @@ export function ListingDetailPage() {
 
           <div className="listing-detail-heading">
             <h1 id="listing-detail-title">{listing.title}</h1>
-            <span className={`status-badge status-${status.toLowerCase()}`}>
-              {statusLabel}
-            </span>
+            <div className="listing-badge-row">
+              {listing.isFree && (
+                <span className="status-badge free-badge">Free</span>
+              )}
+              <span className={`status-badge status-${status.toLowerCase()}`}>
+                {statusLabel}
+              </span>
+            </div>
           </div>
 
           <p className="listing-detail-price">

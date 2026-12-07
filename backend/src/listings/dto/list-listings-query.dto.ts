@@ -1,5 +1,6 @@
 import { Transform, Type } from 'class-transformer';
 import {
+  IsBoolean,
   IsIn,
   IsInt,
   IsOptional,
@@ -25,6 +26,14 @@ const trimLowercase = ({ value }: { value: unknown }) => {
 
   const trimmed = value.trim().toLowerCase();
   return trimmed === '' ? undefined : trimmed;
+};
+
+const parseBoolean = ({ value }: { value: unknown }) => {
+  if (value === undefined || value === '') return undefined;
+  if (value === true || value === 'true') return true;
+  if (value === false || value === 'false') return false;
+
+  return value;
 };
 
 export class ListListingsQueryDto {
@@ -66,4 +75,14 @@ export class ListListingsQueryDto {
     message: `Condition must be one of: ${LISTING_CONDITIONS.join(', ')}.`,
   })
   condition?: string;
+
+  @IsOptional()
+  @Transform(parseBoolean)
+  @IsBoolean({ message: 'Free must be true or false.' })
+  free?: boolean;
+
+  @IsOptional()
+  @Transform(parseBoolean)
+  @IsBoolean({ message: 'Free must be true or false.' })
+  isFree?: boolean;
 }

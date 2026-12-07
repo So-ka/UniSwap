@@ -21,6 +21,7 @@ export function ListingBrowser() {
   const [searchTerm, setSearchTerm] = useState('');
   const [category, setCategory] = useState('');
   const [condition, setCondition] = useState('');
+  const [freeOnly, setFreeOnly] = useState(false);
   const [data, setData] = useState<ListingPage | null>(null);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(true);
@@ -47,6 +48,7 @@ export function ListingBrowser() {
     if (searchTerm) params.set('q', searchTerm);
     if (category) params.set('category', category);
     if (condition) params.set('condition', condition);
+    if (freeOnly) params.set('free', 'true');
 
     apiRequest<ListingPage>(`/listings?${params.toString()}`)
       .then((result) => {
@@ -68,15 +70,16 @@ export function ListingBrowser() {
     return () => {
       cancelled = true;
     };
-  }, [page, searchTerm, category, condition]);
+  }, [page, searchTerm, category, condition, freeOnly]);
 
-  const hasFilters = Boolean(searchTerm || category || condition);
+  const hasFilters = Boolean(searchTerm || category || condition || freeOnly);
 
   const clearFilters = () => {
     setSearchInput('');
     setSearchTerm('');
     setCategory('');
     setCondition('');
+    setFreeOnly(false);
     setPage(1);
   };
 
@@ -134,6 +137,21 @@ export function ListingBrowser() {
                 {item.label}
               </option>
             ))}
+          </select>
+        </div>
+
+        <div className="listing-filter-field">
+          <label htmlFor="listing-free-filter">Price</label>
+          <select
+            id="listing-free-filter"
+            value={freeOnly ? 'true' : ''}
+            onChange={(event) => {
+              setFreeOnly(event.target.value === 'true');
+              setPage(1);
+            }}
+          >
+            <option value="">Any price</option>
+            <option value="true">Free only</option>
           </select>
         </div>
       </div>
