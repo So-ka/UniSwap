@@ -10,6 +10,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Listing, ListingStatus } from '../database/entities/listing.entity';
+import { ReservationsService } from '../reservations/reservations.service';
 import { CreateListingDto } from './dto/create-listing.dto';
 import { ListListingsQueryDto } from './dto/list-listings-query.dto';
 import { UpdateListingDto } from './dto/update-listing.dto';
@@ -37,6 +38,7 @@ export interface ListingResponse {
 
 export interface ListingDetailResponse extends ListingResponse {
   ownerName: string;
+  reservationExpiresAt: Date | null;
 }
 
 export interface ListingPage {
@@ -99,6 +101,7 @@ export class ListingsService {
   constructor(
     @InjectRepository(Listing)
     private readonly listings: Repository<Listing>,
+    private readonly reservations: ReservationsService,
   ) {}
 
   async create(
@@ -168,12 +171,14 @@ export class ListingsService {
   }
 
   async markExchanged(id: string, userId: string): Promise<ListingResponse> {
+    await this.reservations.expireOverdue();
     const listing = await this.findOwned(id, userId);
     listing.status = ListingStatus.EXCHANGED;
     return toListingResponse(await this.listings.save(listing));
   }
 
   async findByOwner(ownerId: string): Promise<ListingResponse[]> {
+    await this.reservations.expireOverdue();
     const items = await this.listings.find({
       where: { ownerId },
       order: { createdAt: 'DESC', id: 'DESC' },
@@ -205,6 +210,7 @@ export class ListingsService {
   }
 
   async findOne(id: string): Promise<ListingDetailResponse> {
+    await this.reservations.expireOverdue();
     const listing = await this.listings.findOne({
       where: { id },
       relations: { owner: true },
@@ -214,10 +220,16 @@ export class ListingsService {
       throw new NotFoundException('Listing not found.');
     }
 
-    return toListingDetailResponse(listing);
+    const reservationExpiresAt =
+      listing.status === ListingStatus.RESERVED
+        ? await this.reservations.findActiveExpiresAt(listing.id)
+        : null;
+
+    return toListingDetailResponse(listing, reservationExpiresAt);
   }
 
   async findPage(filters: ListListingsQueryDto): Promise<ListingPage> {
+    await this.reservations.expireOverdue();
     const {
       page,
       pageSize,
@@ -275,14 +287,16 @@ export class ListingsService {
 
 function toListingDetailResponse(
   listing: Listing,
+  reservationExpiresAt: Date | null,
 ): ListingDetailResponse {
   return {
     ...toListingResponse(listing),
     ownerName: listing.owner.name,
+    reservationExpiresAt,
   };
 }
 
-function toListingResponse(listing: Listing): ListingResponse {
+export function toListingResponse(listing: Listing): ListingResponse {
   return {
     id: listing.id,
     ownerId: listing.ownerId,

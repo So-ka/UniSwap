@@ -29,6 +29,8 @@ export const REQUEST_STATUS_LABELS: Record<string, string> = {
   PENDING: 'Pending',
   ACCEPTED: 'Accepted',
   DECLINED: 'Declined',
+  CANCELLED: 'Cancelled',
+  EXPIRED: 'Expired',
 };
 
 export const LISTING_CATEGORIES: ListingOption[] = Object.entries(

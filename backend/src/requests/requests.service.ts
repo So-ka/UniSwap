@@ -11,6 +11,7 @@ import {
   ListingRequestStatus,
 } from '../database/entities/listing-request.entity';
 import { Listing, ListingStatus } from '../database/entities/listing.entity';
+import { ReservationsService } from '../reservations/reservations.service';
 import { CreateListingRequestDto } from './dto/create-listing-request.dto';
 
 export interface ListingRequestResponse {
@@ -21,6 +22,7 @@ export interface ListingRequestResponse {
   contactEmail: string | null;
   message: string;
   status: ListingRequestStatus;
+  expiresAt: Date | null;
   createdAt: Date;
 }
 
@@ -51,6 +53,7 @@ export class RequestsService {
     private readonly requests: Repository<ListingRequest>,
     @InjectRepository(Listing)
     private readonly listings: Repository<Listing>,
+    private readonly reservations: ReservationsService,
   ) {}
 
   async create(
@@ -58,6 +61,7 @@ export class RequestsService {
     requesterId: string,
     input: CreateListingRequestDto,
   ): Promise<ListingRequestResponse> {
+    await this.reservations.expireOverdue();
     const listing = await this.findListing(listingId);
 
     if (listing.ownerId === requesterId) {
@@ -111,6 +115,8 @@ export class RequestsService {
     requestId: string,
     ownerId: string,
   ): Promise<AcceptListingRequestResponse> {
+    await this.reservations.expireOverdue();
+
     try {
       return await this.requests.manager.transaction(async (manager) => {
         const listing = await manager.findOne(Listing, {
@@ -156,6 +162,7 @@ export class RequestsService {
         );
 
         request.status = ListingRequestStatus.ACCEPTED;
+        request.expiresAt = this.reservations.getExpiryDate();
         const accepted = await manager.save(request);
 
         listing.status = ListingStatus.RESERVED;
@@ -189,6 +196,7 @@ export class RequestsService {
     listingId: string,
     viewerId: string,
   ): Promise<{ contact: ContactDetails }> {
+    await this.reservations.expireOverdue();
     const listing = await this.listings.findOne({
       where: { id: listingId },
       relations: { owner: true },
@@ -237,6 +245,7 @@ export class RequestsService {
     listingId: string,
     ownerId: string,
   ): Promise<ListingRequestResponse[]> {
+    await this.reservations.expireOverdue();
     const listing = await this.findListing(listingId);
 
     if (listing.ownerId !== ownerId) {
@@ -265,7 +274,7 @@ export class RequestsService {
   }
 }
 
-function toListingRequestResponse(
+export function toListingRequestResponse(
   request: ListingRequest,
 ): ListingRequestResponse {
   return {
@@ -279,6 +288,7 @@ function toListingRequestResponse(
         : null,
     message: request.message,
     status: request.status,
+    expiresAt: request.expiresAt,
     createdAt: request.createdAt,
   };
 }

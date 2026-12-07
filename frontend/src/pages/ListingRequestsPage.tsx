@@ -170,6 +170,12 @@ export function ListingRequestsPage() {
                   </p>
                 )}
 
+                {request.status === 'ACCEPTED' && request.expiresAt && (
+                  <p className="request-expiry">
+                    Reservation held until {formatDate(request.expiresAt)}.
+                  </p>
+                )}
+
                 {request.status === 'PENDING' && !isReserved && (
                   <div className="request-actions">
                     <button

@@ -13,6 +13,7 @@ export interface ListingDetail {
   isFree: boolean;
   exchangeFor: string | null;
   status: string;
+  reservationExpiresAt: string | null;
   createdAt: string;
 }
 

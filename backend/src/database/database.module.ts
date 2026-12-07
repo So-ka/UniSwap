@@ -14,6 +14,7 @@ import { AddListingRequests1731600000002 } from './migrations/1731600000002-AddL
 import { AcceptListingRequests1731600000003 } from './migrations/1731600000003-AcceptListingRequests';
 import { AddListingReports1731600000004 } from './migrations/1731600000004-AddListingReports';
 import { AddModeration1731600000005 } from './migrations/1731600000005-AddModeration';
+import { AddReservationLifecycle1731600000006 } from './migrations/1731600000006-AddReservationLifecycle';
 
 @Module({
   imports: [
@@ -66,6 +67,7 @@ import { AddModeration1731600000005 } from './migrations/1731600000005-AddModera
             AcceptListingRequests1731600000003,
             AddListingReports1731600000004,
             AddModeration1731600000005,
+            AddReservationLifecycle1731600000006,
           ],
         };
       },
