@@ -817,6 +817,16 @@ textarea:focus-visible {
   color: var(--ink-soft);
 }
 
+.status-cancelled {
+  background: rgba(161, 61, 53, 0.12);
+  color: var(--danger);
+}
+
+.status-expired {
+  background: rgba(24, 61, 61, 0.1);
+  color: var(--ink-soft);
+}
+
 .listing-detail-price {
   margin: 20px 0 0;
   color: var(--forest);
@@ -1448,8 +1458,14 @@ textarea:focus-visible {
   background: rgba(220, 233, 223, 0.28);
 }
 
-.request-card.request-declined {
+.request-card.request-declined,
+.request-card.request-expired {
   background: rgba(247, 244, 236, 0.7);
+}
+
+.request-card.request-cancelled {
+  border-color: rgba(161, 61, 53, 0.2);
+  background: rgba(255, 240, 237, 0.55);
 }
 
 .request-contact {
@@ -1461,6 +1477,16 @@ textarea:focus-visible {
 }
 
 .request-actions {
+  display: flex;
+  margin-top: 14px;
+}
+
+.request-expiry {
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.listing-reservation-actions {
   display: flex;
   margin-top: 14px;
 }

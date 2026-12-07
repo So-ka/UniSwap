@@ -1,0 +1,3 @@
+export const DEFAULT_RESERVATION_PERIOD_DAYS = 7;
+export const RESERVATION_SWEEP_INTERVAL_MS = 15 * 60 * 1000;
+export const MS_PER_DAY = 86_400_000;

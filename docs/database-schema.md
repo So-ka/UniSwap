@@ -43,6 +43,7 @@ erDiagram
     uuid requester_id FK
     text message
     varchar status
+    datetime expires_at
     datetime created_at
     datetime updated_at
   }
@@ -78,13 +79,20 @@ erDiagram
   `new`, `like_new`, `good`, `fair`, and `poor`.
 - `password_hash` contains a bcrypt hash and is excluded from normal entity
   queries. There is no plaintext-password column.
-- `listing_requests.status` is limited to `PENDING`, `ACCEPTED`, or `DECLINED`.
+- `listing_requests.status` is limited to `PENDING`, `ACCEPTED`, `DECLINED`,
+  `CANCELLED`, or `EXPIRED`.
 - A partial unique index on `listing_requests (listing_id, requester_id)` where
   `status = 'PENDING'` enforces one active request per student per listing.
 - A partial unique index on `listing_requests (listing_id)` where
   `status = 'ACCEPTED'` enforces at most one accepted request per listing.
 - Accepting a request moves it to `ACCEPTED`, moves the listing to `RESERVED`,
-  and moves every other pending request for that listing to `DECLINED`.
+  moves every other pending request for that listing to `DECLINED`, and sets
+  `expires_at` to the acceptance time plus `RESERVATION_PERIOD_DAYS` (default 7).
+- Either the listing owner or the accepted requester can cancel the reservation.
+  The request becomes `CANCELLED` and the listing returns to `AVAILABLE`.
+- A reservation that is still `RESERVED` when `expires_at` passes is expired:
+  the request becomes `EXPIRED` and the listing returns to `AVAILABLE`.
+  Expiry is checked periodically and whenever reservation-related data is read.
 - Contact details are shared only between the owner and the accepted requester.
 - Deleting a listing or a requesting user cascades to its listing requests.
 - `listing_reports.status` is limited to `PENDING`, `RESOLVED`, or `DISMISSED`.

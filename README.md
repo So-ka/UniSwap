@@ -71,9 +71,15 @@ The versioned migrations create:
   free/exchange details, status (`AVAILABLE`, `RESERVED`, or `EXCHANGED`), and
   timestamps.
 - `listing_requests`: the listing, requesting student, message, status
-  (`PENDING`, `ACCEPTED`, or `DECLINED`), and timestamps. A partial unique index
-  enforces one active request per student per listing, and another allows at
-  most one accepted request per listing.
+  (`PENDING`, `ACCEPTED`, `DECLINED`, `CANCELLED`, or `EXPIRED`), reservation
+  expiry, and timestamps. A partial unique index enforces one active request
+  per student per listing, and another allows at most one accepted request per
+  listing.
+
+Accepted reservations are held for `RESERVATION_PERIOD_DAYS` (7 by default).
+The owner or the accepted student can cancel the reservation, which returns
+the listing to `AVAILABLE`. If the exchange is not completed in time, the
+reservation expires automatically and the listing becomes available again.
 
 See [`docs/database-schema.md`](docs/database-schema.md) for the complete
 schema and relationship. Database files and secrets are intentionally ignored

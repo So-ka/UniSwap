@@ -16,6 +16,8 @@ export enum ListingRequestStatus {
   PENDING = 'PENDING',
   ACCEPTED = 'ACCEPTED',
   DECLINED = 'DECLINED',
+  CANCELLED = 'CANCELLED',
+  EXPIRED = 'EXPIRED',
 }
 
 @Entity({ name: 'listing_requests' })
@@ -27,9 +29,10 @@ export enum ListingRequestStatus {
   unique: true,
   where: `"status" = 'ACCEPTED'`,
 })
+@Index('IDX_listing_requests_expires_at', ['expiresAt'])
 @Check(
   'CHK_listing_requests_status',
-  `"status" IN ('PENDING', 'ACCEPTED', 'DECLINED')`,
+  `"status" IN ('PENDING', 'ACCEPTED', 'DECLINED', 'CANCELLED', 'EXPIRED')`,
 )
 export class ListingRequest {
   @PrimaryGeneratedColumn('uuid')
@@ -60,6 +63,9 @@ export class ListingRequest {
     default: ListingRequestStatus.PENDING,
   })
   status: ListingRequestStatus;
+
+  @Column({ name: 'expires_at', type: 'datetime', nullable: true })
+  expiresAt: Date | null;
 
   @CreateDateColumn({ name: 'created_at', type: 'datetime' })
   createdAt: Date;

@@ -38,9 +38,14 @@ export function ListingDetailPage() {
   const [exchangeError, setExchangeError] = useState('');
   const [isExchanging, setIsExchanging] = useState(false);
   const [exchangedId, setExchangedId] = useState('');
+  const [cancelError, setCancelError] = useState('');
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [cancelledId, setCancelledId] = useState('');
+  const isCancelled = Boolean(listing && cancelledId === listing.id);
+  const reservationStatus = isCancelled ? 'AVAILABLE' : listing?.status;
   const { contact, isLoading: isLoadingContact } = useListingContact(
     id,
-    Boolean(user) && Boolean(listing) && listing?.status !== 'AVAILABLE',
+    Boolean(user) && Boolean(listing) && reservationStatus !== 'AVAILABLE',
   );
 
   if (isLoading || isNotFound || error || !listing) {
@@ -105,8 +110,47 @@ export function ListingDetailPage() {
     }
   };
 
-  const status = exchangedId === listing.id ? 'EXCHANGED' : listing.status;
+  const handleCancelReservation = async () => {
+    if (
+      !window.confirm(
+        isOwner
+          ? `Cancel the reservation for "${listing.title}"? The item will be available again.`
+          : `Cancel your reservation for "${listing.title}"? The item will be available to other students again.`,
+      )
+    ) {
+      return;
+    }
+
+    setCancelError('');
+    setIsCancelling(true);
+    try {
+      await apiRequest(
+        `/listings/${encodeURIComponent(listing.id)}/reservation/cancel`,
+        { method: 'POST' },
+      );
+      setCancelledId(listing.id);
+    } catch (requestError) {
+      setCancelError(
+        requestError instanceof Error
+          ? requestError.message
+          : 'The reservation could not be cancelled.',
+      );
+    } finally {
+      setIsCancelling(false);
+    }
+  };
+
+  const status =
+    exchangedId === listing.id
+      ? 'EXCHANGED'
+      : cancelledId === listing.id
+        ? 'AVAILABLE'
+        : listing.status;
   const statusLabel = STATUS_LABELS[status] ?? status;
+  const reservationUntil =
+    status === 'RESERVED' && listing.reservationExpiresAt
+      ? formatDate(listing.reservationExpiresAt)
+      : null;
 
   return (
     <main className="listing-detail">
@@ -175,8 +219,14 @@ export function ListingDetailPage() {
             </div>
           </dl>
 
+          {cancelError && (
+            <div className="alert" role="alert">
+              {cancelError}
+            </div>
+          )}
+
           {!isOwner &&
-            (listing.status === 'AVAILABLE' ? (
+            (status === 'AVAILABLE' ? (
               user ? (
                 <ListingRequestForm listingId={listing.id} />
               ) : (
@@ -188,11 +238,29 @@ export function ListingDetailPage() {
                 </p>
               )
             ) : contact ? (
-              <ListingContactCard
-                contact={contact}
-                heading="You’re connected"
-                description="Your request was accepted. Reach out to the owner to arrange the exchange."
-              />
+              <>
+                <ListingContactCard
+                  contact={contact}
+                  heading="You’re connected"
+                  description={
+                    reservationUntil
+                      ? `Your request was accepted. Reach out to the owner to arrange the exchange. The reservation is held until ${reservationUntil}.`
+                      : 'Your request was accepted. Reach out to the owner to arrange the exchange.'
+                  }
+                />
+                {status === 'RESERVED' && (
+                  <div className="listing-reservation-actions">
+                    <button
+                      className="button button-small button-ghost button-danger"
+                      type="button"
+                      onClick={handleCancelReservation}
+                      disabled={isCancelling}
+                    >
+                      {isCancelling ? 'Cancelling…' : 'Cancel reservation'}
+                    </button>
+                  </div>
+                )}
+              </>
             ) : isLoadingContact ? (
               <p className="listing-request-login" aria-live="polite">
                 Checking contact details…
@@ -200,7 +268,7 @@ export function ListingDetailPage() {
             ) : (
               <div className="listing-unavailable-note" role="status">
                 <h2>
-                  {listing.status === 'EXCHANGED'
+                  {status === 'EXCHANGED'
                     ? 'This item has been exchanged.'
                     : 'This item is reserved.'}
                 </h2>
@@ -214,11 +282,15 @@ export function ListingDetailPage() {
 
           {!isOwner && user && <ReportListingForm listingId={listing.id} />}
 
-          {isOwner && contact && (
+          {isOwner && status !== 'AVAILABLE' && contact && (
             <ListingContactCard
               contact={contact}
               heading="Accepted student"
-              description="Contact them to arrange the handover."
+              description={
+                reservationUntil
+                  ? `Contact them to arrange the handover. The reservation is held until ${reservationUntil}.`
+                  : 'Contact them to arrange the handover.'
+              }
             />
           )}
 
@@ -231,12 +303,22 @@ export function ListingDetailPage() {
                 <div className="alert" role="alert">{deleteError}</div>
               )}
               <div className="listing-owner-actions">
+                {status === 'RESERVED' && (
+                  <button
+                    className="button button-small button-ghost button-danger"
+                    type="button"
+                    onClick={handleCancelReservation}
+                    disabled={isCancelling || isExchanging || isDeleting}
+                  >
+                    {isCancelling ? 'Cancelling…' : 'Cancel reservation'}
+                  </button>
+                )}
                 {status !== 'EXCHANGED' && (
                   <button
                     className="button button-small"
                     type="button"
                     onClick={handleExchange}
-                    disabled={isExchanging || isDeleting}
+                    disabled={isExchanging || isDeleting || isCancelling}
                   >
                     {isExchanging ? 'Saving…' : 'Mark as exchanged'}
                   </button>
@@ -257,12 +339,19 @@ export function ListingDetailPage() {
                   className="button button-small button-ghost button-danger"
                   type="button"
                   onClick={handleDelete}
-                  disabled={isDeleting || isExchanging}
+                  disabled={isDeleting || isExchanging || isCancelling}
                 >
                   {isDeleting ? 'Deleting…' : 'Delete listing'}
                 </button>
               </div>
             </>
+          )}
+
+          {isCancelled && (
+            <div className="listing-request-sent" role="status">
+              <strong>Reservation cancelled.</strong>
+              <p>This item is available again.</p>
+            </div>
           )}
         </div>
       </article>

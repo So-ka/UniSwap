@@ -9,6 +9,7 @@ export interface ListingRequest {
   contactEmail: string | null;
   message: string;
   status: string;
+  expiresAt: string | null;
   createdAt: string;
 }
 
