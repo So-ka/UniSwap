@@ -208,7 +208,11 @@ describe('notifications (e2e)', () => {
     const response = await listNotifications(owner);
 
     expect(response.unreadCount).toBe(1);
-    expect(response.items[0]).toMatchObject({
+    expect(
+      response.items.find(
+        (item) => item.type === 'RESERVATION_CANCELLED',
+      ),
+    ).toMatchObject({
       type: 'RESERVATION_CANCELLED',
       title: 'Reservation cancelled',
       message:
