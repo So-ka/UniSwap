@@ -11,6 +11,8 @@ import {
   ListingRequestStatus,
 } from '../database/entities/listing-request.entity';
 import { Listing, ListingStatus } from '../database/entities/listing.entity';
+import { NotificationType } from '../database/entities/notification.entity';
+import { NotificationsService } from '../notifications/notifications.service';
 import { ReservationsService } from '../reservations/reservations.service';
 import { CreateListingRequestDto } from './dto/create-listing-request.dto';
 
@@ -54,6 +56,7 @@ export class RequestsService {
     @InjectRepository(Listing)
     private readonly listings: Repository<Listing>,
     private readonly reservations: ReservationsService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async create(
@@ -96,11 +99,33 @@ export class RequestsService {
     });
 
     try {
-      const saved = await this.requests.save(request);
-      const withRequester = await this.requests.findOneOrFail({
-        where: { id: saved.id },
-        relations: { requester: true },
-      });
+      const withRequester = await this.requests.manager.transaction(
+        async (manager) => {
+          const saved = await manager.save(request);
+          const savedWithRequester = await manager.findOneOrFail(
+            ListingRequest,
+            {
+              where: { id: saved.id },
+              relations: { requester: true },
+            },
+          );
+
+          await this.notifications.create(
+            {
+              userId: listing.ownerId,
+              type: NotificationType.NEW_REQUEST,
+              title: 'New request',
+              message: `${savedWithRequester.requester.name} asked about "${listing.title}".`,
+              listingId,
+              requestId: saved.id,
+            },
+            manager,
+          );
+
+          return savedWithRequester;
+        },
+      );
+
       return toListingRequestResponse(withRequester);
     } catch (error: unknown) {
       if (isUniqueViolation(error)) {
@@ -151,6 +176,15 @@ export class RequestsService {
           throw new ConflictException('This request has already been handled.');
         }
 
+        const declinedRequests = await manager.find(ListingRequest, {
+          where: {
+            listingId,
+            status: ListingRequestStatus.PENDING,
+            id: Not(request.id),
+          },
+          select: { id: true, requesterId: true },
+        });
+
         await manager.update(
           ListingRequest,
           {
@@ -175,6 +209,32 @@ export class RequestsService {
             relations: { requester: true },
           },
         );
+
+        await this.notifications.create(
+          {
+            userId: accepted.requesterId,
+            type: NotificationType.REQUEST_ACCEPTED,
+            title: 'Request accepted',
+            message: `Your request for "${listing.title}" was accepted. Contact the owner to arrange the exchange.`,
+            listingId,
+            requestId: accepted.id,
+          },
+          manager,
+        );
+
+        for (const declined of declinedRequests) {
+          await this.notifications.create(
+            {
+              userId: declined.requesterId,
+              type: NotificationType.REQUEST_DECLINED,
+              title: 'Request declined',
+              message: `Your request for "${listing.title}" was declined because the item was reserved for another student.`,
+              listingId,
+              requestId: declined.id,
+            },
+            manager,
+          );
+        }
 
         return {
           request: toListingRequestResponse(acceptedWithRequester),

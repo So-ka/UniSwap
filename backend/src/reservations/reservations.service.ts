@@ -15,6 +15,8 @@ import {
   ListingRequestStatus,
 } from '../database/entities/listing-request.entity';
 import { Listing, ListingStatus } from '../database/entities/listing.entity';
+import { NotificationType } from '../database/entities/notification.entity';
+import { NotificationsService } from '../notifications/notifications.service';
 import {
   DEFAULT_RESERVATION_PERIOD_DAYS,
   MS_PER_DAY,
@@ -31,6 +33,7 @@ export class ReservationsService implements OnModuleInit, OnModuleDestroy {
   constructor(
     @InjectRepository(ListingRequest)
     private readonly requests: Repository<ListingRequest>,
+    private readonly notifications: NotificationsService,
     config: ConfigService,
   ) {
     const configuredDays = Number(
@@ -169,6 +172,21 @@ export class ReservationsService implements OnModuleInit, OnModuleDestroy {
 
       listing.status = ListingStatus.AVAILABLE;
       const savedListing = await manager.save(listing);
+
+      const cancelledByOwner = listing.ownerId === userId;
+      await this.notifications.create(
+        {
+          userId: cancelledByOwner ? accepted.requesterId : listing.ownerId,
+          type: NotificationType.RESERVATION_CANCELLED,
+          title: 'Reservation cancelled',
+          message: cancelledByOwner
+            ? `The owner cancelled the reservation for "${listing.title}". The item is available again.`
+            : `${accepted.requester.name} cancelled the reservation for "${listing.title}". The item is available again.`,
+          listingId,
+          requestId: accepted.id,
+        },
+        manager,
+      );
 
       return { listing: savedListing, request: savedRequest };
     });

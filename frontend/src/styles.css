@@ -164,6 +164,62 @@ textarea:focus-visible {
   white-space: nowrap;
 }
 
+.notification-link {
+  position: relative;
+  display: inline-flex;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(24, 61, 61, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.46);
+  color: var(--forest);
+  text-decoration: none;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease;
+}
+
+.notification-link:hover {
+  border-color: rgba(24, 61, 61, 0.3);
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.notification-icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.notification-count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  place-items: center;
+  border: 2px solid var(--cream);
+  border-radius: 999px;
+  background: var(--danger);
+  color: #fffdf7;
+  font-size: 0.66rem;
+  font-weight: 850;
+  line-height: 1;
+}
+
+.notification-count-empty {
+  background: var(--mint);
+  color: var(--forest);
+}
+
 .header-error {
   width: min(1180px, calc(100% - 40px));
   margin: -8px auto 10px;
@@ -590,6 +646,7 @@ textarea:focus-visible {
   font-family: Georgia, "Times New Roman", serif;
   font-size: 1.36rem;
   font-weight: 500;
+  overflow-wrap: anywhere;
 }
 
 .feature-card p {
@@ -597,6 +654,7 @@ textarea:focus-visible {
   color: #afc2bf;
   font-size: 0.88rem;
   line-height: 1.65;
+  overflow-wrap: anywhere;
 }
 
 .listing-card-link {
@@ -740,6 +798,7 @@ textarea:focus-visible {
 
 .listing-detail-body {
   display: flex;
+  min-width: 0;
   flex-direction: column;
 }
 
@@ -758,6 +817,7 @@ textarea:focus-visible {
   font-weight: 500;
   letter-spacing: -0.04em;
   line-height: 1.05;
+  overflow-wrap: anywhere;
 }
 
 .listing-badge-row {
@@ -832,12 +892,14 @@ textarea:focus-visible {
   color: var(--forest);
   font-size: 0.95rem;
   font-weight: 800;
+  overflow-wrap: anywhere;
 }
 
 .listing-detail-description {
   margin: 18px 0 0;
   color: var(--ink-soft);
   line-height: 1.75;
+  overflow-wrap: anywhere;
   white-space: pre-line;
 }
 
@@ -863,6 +925,7 @@ textarea:focus-visible {
   color: var(--forest);
   font-size: 0.9rem;
   font-weight: 750;
+  overflow-wrap: anywhere;
 }
 
 .auth-page {
@@ -924,6 +987,7 @@ textarea:focus-visible {
 }
 
 .form-card {
+  min-width: 0;
   padding: 36px;
   border: 1px solid rgba(24, 61, 61, 0.1);
   border-radius: 20px;
@@ -981,6 +1045,49 @@ textarea:focus-visible {
   outline: none;
 }
 
+.form-card input[type="checkbox"] {
+  width: auto;
+  height: auto;
+  margin: 0 6px 0 0;
+  padding: 0;
+}
+
+.form-card input[type="file"] {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  padding: 10px 12px;
+}
+
+.form-card select,
+.form-card textarea {
+  width: 100%;
+  max-width: 100%;
+  border: 1px solid #cbd5ce;
+  border-radius: 9px;
+  background: #fffefa;
+  color: var(--ink);
+}
+
+.form-card select {
+  height: 48px;
+  padding: 0 14px;
+}
+
+.form-card textarea {
+  min-height: 120px;
+  padding: 12px 14px;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.form-card select:focus,
+.form-card textarea:focus {
+  border-color: var(--forest-light);
+  box-shadow: 0 0 0 4px rgba(36, 83, 82, 0.09);
+  outline: none;
+}
+
 .field-hint {
   margin-top: 6px;
   color: #7b8988;
@@ -997,6 +1104,7 @@ textarea:focus-visible {
   font-size: 0.8rem;
   font-weight: 650;
   line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 
 .form-switch {
@@ -1251,6 +1359,8 @@ textarea:focus-visible {
 
 .listing-report-actions {
   display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   margin-top: 14px;
   gap: 12px;
 }
@@ -1382,6 +1492,145 @@ textarea:focus-visible {
   margin-left: auto;
 }
 
+.notifications-page {
+  width: min(900px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 56px 0 90px;
+}
+
+.notifications-panel {
+  padding: 34px;
+  border: 1px solid rgba(24, 61, 61, 0.1);
+  border-radius: 24px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+
+.notifications-heading {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.notifications-heading > div {
+  min-width: 0;
+}
+
+.notifications-heading h1 {
+  margin: 12px 0 0;
+  color: var(--forest);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.notifications-intro {
+  margin: 8px 0 0;
+  color: #718080;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.notifications-list {
+  display: grid;
+  margin-top: 26px;
+  gap: 14px;
+}
+
+.notification-card {
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fffefa;
+}
+
+.notification-unread {
+  border-color: rgba(229, 184, 63, 0.55);
+  background: #fffcf1;
+}
+
+.notification-read {
+  background: rgba(247, 244, 236, 0.55);
+}
+
+.notification-card header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+
+.notification-card-title {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+}
+
+.notification-dot {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--yellow-deep);
+  box-shadow: 0 0 0 4px rgba(229, 184, 63, 0.16);
+}
+
+.notification-card h2 {
+  margin: 0;
+  color: var(--forest);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.22rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.notification-card time {
+  color: #7b8988;
+  font-size: 0.72rem;
+  font-weight: 750;
+}
+
+.notification-card > p {
+  margin: 10px 0 0;
+  color: var(--ink-soft);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.notification-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  gap: 14px;
+}
+
+.notification-actions .button {
+  margin-top: 0;
+}
+
+.notifications-empty {
+  margin-top: 24px;
+  padding: 24px;
+  border: 1px dashed rgba(24, 61, 61, 0.2);
+  border-radius: 14px;
+  background: rgba(220, 233, 223, 0.24);
+  color: var(--ink-soft);
+}
+
+.notifications-empty p {
+  margin: 0;
+  line-height: 1.65;
+}
+
 .requests-panel {
   padding: 34px;
   border: 1px solid rgba(24, 61, 61, 0.1);
@@ -1398,6 +1647,7 @@ textarea:focus-visible {
   font-weight: 500;
   letter-spacing: -0.04em;
   line-height: 1.05;
+  overflow-wrap: anywhere;
 }
 
 .requests-intro {
@@ -1437,6 +1687,7 @@ textarea:focus-visible {
 .request-card strong {
   color: var(--forest);
   font-size: 0.92rem;
+  overflow-wrap: anywhere;
 }
 
 .request-card time {
@@ -1537,14 +1788,17 @@ textarea:focus-visible {
 
 .listing-contact-details {
   display: flex;
+  min-width: 0;
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
+  overflow-wrap: anywhere;
 }
 
 .listing-contact-details strong {
   color: var(--forest);
   font-size: 0.9rem;
+  overflow-wrap: anywhere;
 }
 
 .listing-unavailable-note {
@@ -1633,10 +1887,20 @@ textarea:focus-visible {
   .nav-wrap {
     width: min(100% - 28px, 1180px);
     min-height: 68px;
+    flex-wrap: wrap;
+    row-gap: 10px;
+    padding: 12px 0;
   }
 
   .nav-actions {
-    gap: 12px;
+    min-width: 0;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .nav-link {
+    white-space: nowrap;
   }
 
   .nav-actions > .nav-link:first-child,
@@ -1677,6 +1941,15 @@ textarea:focus-visible {
   }
 
   .requests-panel {
+    padding: 22px;
+  }
+
+  .notifications-page {
+    width: min(100% - 32px, 1180px);
+    padding-top: 40px;
+  }
+
+  .notifications-panel {
     padding: 22px;
   }
 

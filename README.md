@@ -75,6 +75,9 @@ The versioned migrations create:
   expiry, and timestamps. A partial unique index enforces one active request
   per student per listing, and another allows at most one accepted request per
   listing.
+- `notifications`: request and reservation updates for a student, with an
+  unread/read state. The header bell shows the unread count, and the
+  notifications page lets students mark one or all as read.
 
 Accepted reservations are held for `RESERVATION_PERIOD_DAYS` (7 by default).
 The owner or the accepted student can cancel the reservation, which returns

@@ -7,6 +7,7 @@ import { ListingReport } from './entities/listing-report.entity';
 import { ListingRequest } from './entities/listing-request.entity';
 import { Listing } from './entities/listing.entity';
 import { ModerationAction } from './entities/moderation-action.entity';
+import { Notification } from './entities/notification.entity';
 import { User } from './entities/user.entity';
 import { InitialSchema1731600000000 } from './migrations/1731600000000-InitialSchema';
 import { AddListingCondition1731600000001 } from './migrations/1731600000001-AddListingCondition';
@@ -15,6 +16,7 @@ import { AcceptListingRequests1731600000003 } from './migrations/1731600000003-A
 import { AddListingReports1731600000004 } from './migrations/1731600000004-AddListingReports';
 import { AddModeration1731600000005 } from './migrations/1731600000005-AddModeration';
 import { AddReservationLifecycle1731600000006 } from './migrations/1731600000006-AddReservationLifecycle';
+import { AddNotifications1731600000007 } from './migrations/1731600000007-AddNotifications';
 
 @Module({
   imports: [
@@ -35,6 +37,7 @@ import { AddReservationLifecycle1731600000006 } from './migrations/1731600000006
               ListingRequest,
               ListingReport,
               ModerationAction,
+              Notification,
             ],
           };
         }
@@ -59,6 +62,7 @@ import { AddReservationLifecycle1731600000006 } from './migrations/1731600000006
             ListingRequest,
             ListingReport,
             ModerationAction,
+            Notification,
           ],
           migrations: [
             InitialSchema1731600000000,
@@ -68,6 +72,7 @@ import { AddReservationLifecycle1731600000006 } from './migrations/1731600000006
             AddListingReports1731600000004,
             AddModeration1731600000005,
             AddReservationLifecycle1731600000006,
+            AddNotifications1731600000007,
           ],
         };
       },

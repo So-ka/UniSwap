@@ -1,9 +1,14 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
+import { useNotifications } from '../notifications/NotificationsContext';
 
 export function Layout() {
   const { user, isLoading, logout } = useAuth();
+  const {
+    unreadCount,
+    isLoading: areNotificationsLoading,
+  } = useNotifications();
   const navigate = useNavigate();
   const [logoutError, setLogoutError] = useState('');
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -53,6 +58,31 @@ export function Layout() {
                   <NavLink className="nav-link" to="/listings/mine">
                     My listings
                   </NavLink>
+                  <Link
+                    className="notification-link"
+                    to="/notifications"
+                    aria-label={`Notifications, ${unreadCount} unread`}
+                  >
+                    <svg
+                      className="notification-icon"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                    </svg>
+                    {!areNotificationsLoading && (
+                      <span
+                        className={`notification-count${
+                          unreadCount === 0 ? ' notification-count-empty' : ''
+                        }`}
+                        aria-hidden="true"
+                      >
+                        {unreadCount}
+                      </span>
+                    )}
+                  </Link>
                   <span className="user-chip" title={user.email}>
                     {user.name}
                   </span>

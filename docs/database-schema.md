@@ -10,6 +10,9 @@ erDiagram
   LISTINGS ||--o{ LISTING_REQUESTS : receives
   USERS ||--o{ LISTING_REPORTS : files
   LISTINGS ||--o{ LISTING_REPORTS : receives
+  USERS ||--o{ NOTIFICATIONS : receives
+  LISTINGS ||--o{ NOTIFICATIONS : relates
+  LISTING_REQUESTS ||--o{ NOTIFICATIONS : relates
 
   USERS {
     uuid id PK
@@ -68,6 +71,19 @@ erDiagram
     text report_reason
     datetime created_at
   }
+
+  NOTIFICATIONS {
+    uuid id PK
+    uuid user_id FK
+    varchar type
+    varchar title
+    text message
+    uuid listing_id FK
+    uuid request_id FK
+    datetime read_at
+    datetime created_at
+    datetime updated_at
+  }
 ```
 
 ## Constraints
@@ -108,3 +124,11 @@ erDiagram
   request.
 - `moderation_actions` is an audit log. It has no foreign keys and keeps copies
   of names and titles, so entries stay readable after a listing is removed.
+- `notifications.type` is limited to `NEW_REQUEST`, `REQUEST_ACCEPTED`,
+  `REQUEST_DECLINED`, or `RESERVATION_CANCELLED`.
+- A notification belongs to one student. `read_at` is `NULL` while the
+  notification is unread; marking it read stores the time.
+- New requests notify the listing owner. Accepted and declined requests notify
+  the affected requester. Cancelling a reservation notifies the other party.
+- Deleting the recipient user, the listing, or the related request cascades to
+  its notifications.
