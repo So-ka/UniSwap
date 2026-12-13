@@ -70,10 +70,15 @@ export class NotificationsService {
 
   async findForUser(userId: string): Promise<NotificationListResponse> {
     const [items, unreadCount] = await Promise.all([
-      this.notifications.find({
-        where: { userId },
-        order: { createdAt: 'DESC', id: 'DESC' },
-      }),
+      // `createdAt` only has millisecond precision, so notifications created
+      // in the same millisecond need a stable tie-breaker. SQLite's implicit
+      // `rowid` follows insertion order, which keeps the newest item first.
+      this.notifications
+        .createQueryBuilder('notification')
+        .where('notification.userId = :userId', { userId })
+        .orderBy('notification.createdAt', 'DESC')
+        .addOrderBy('notification.rowid', 'DESC')
+        .getMany(),
       this.notifications.count({
         where: { userId, readAt: IsNull() },
       }),
